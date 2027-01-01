@@ -15,3 +15,8 @@ Wake the Heart and a sky dragon comes to the summit. Put a hand on her brow to c
 - In Wander, Y (or F) calls her, catches you if you are falling, and sends her down to land.
 
 `dragon.js` is her body, `flight.js` is the riding and the route, `tools/gorge_bake.py` sculpts the gorge, the hollow mountain and the arches.
+
+## The Mother Tree
+On the way home she carries you over a lake with one enormous tree growing out of it. "Just wander" starts on its shore; the water holds your weight.
+
+`garden.js` is the tree, the lake and its reflection, `wild.js` is the sky whales and the shoal that flies beside you. `tools/garden_bake.py` sculpts the island. The clouds are lit ahead of time by `tools/cloud_noise.py` and `tools/cloud_bake.py`, and the sea of cloud by `tools/sea_bake.py`.

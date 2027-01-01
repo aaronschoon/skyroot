@@ -1,6 +1,6 @@
 // Everything alive: the great ray you ride, the thing under the clouds, lantern drifters, flocks, the blossoms, and your own two hands.
 import * as T from 'three';
-import {U,M,Geo,lifeMat} from './gfx.js?v=2';
+import {U,M,Geo,lifeMat} from './gfx.js?v=3';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 // ---------- the ray: seventeen metres from tip to tip, nose at -z
 export function buildRay(scene){const g=new Geo();const chord=u=>{const a=Math.abs(u);return[-3.3*(1-Math.pow(a,1.35))-.2+1.9*a*a*a,3.0*Math.pow(1-a,1.5)+.25+2.1*a*a]},thick=(u,v)=>{const a=Math.abs(u);return(.95*Math.exp(-a*a*16)+.26*(1-a))*Math.pow(Math.sin(Math.PI*Math.pow(v,.62)),.8)};
@@ -48,7 +48,7 @@ export function buildLeviathan(scene){const g=new Geo(),L=1,rad=t=>7.5*Math.pow(
  const u2={c0:{value:V(20,-172,-60)},lv:{value:new T.Vector4(0,330,26,40)},a0:{value:2}},idle=new T.Mesh(geo,mk(u2));idle.frustumCulled=false;idle.scale.setScalar(1);scene.add(idle);
  return{near,idle,u,rise(x,y,z,a){u.c0.value.set(x,y,z);u.a0.value=a;u.lv.value.x=-4;near.visible=true;idle.visible=false},update(dt){u2.lv.value.x+=dt*.10;if(u2.lv.value.x>46)u2.lv.value.x=-6;if(near.visible){u.lv.value.x+=dt;if(u.lv.value.x>u.lv.value.w*1.25+9){near.visible=false;idle.visible=true}}},get t(){return near.visible?u.lv.value.x:-9}}}
 // ---------- lantern drifters and flocks
-export function buildDrifters(scene){const g=new Geo();g.sheet((u,v)=>{const a=u*6.283,r=Math.sin(v*1.9)*(1+.05*Math.cos(a*8)*v);return[Math.cos(a)*r,1.0-v*v*1.15,Math.sin(a)*r]},32,10,(u,v)=>[.30+.3*v,.5,.75,.35+(Math.abs(Math.sin(u*25.1))<.16?.9:0)*v+(v>.92?1:0)]);g.sheet((u,v)=>{const a=u*6.283;return[Math.cos(a)*v*.35,.35-.25*v,Math.sin(a)*v*.35]},12,4,()=>[1.,.6,.4,1.8]);
+export function buildDrifters(scene){const g=new Geo();g.sheet((u,v)=>{const a=u*6.283,r=Math.sin(v*1.9)*(1+.05*Math.cos(a*8)*v);return[Math.cos(a)*r,1.0-v*v*1.15,Math.sin(a)*r]},20,6,(u,v)=>[.30+.3*v,.5,.75,.35+(Math.abs(Math.sin(u*25.1))<.16?.9:0)*v+(v>.92?1:0)]);g.sheet((u,v)=>{const a=u*6.283;return[Math.cos(a)*v*.35,.35-.25*v,Math.sin(a)*v*.35]},8,2,()=>[1.,.6,.4,1.8]);
  for(let k=0;k<12;k++){const a=k*.524,r=.35+.5*(k%2),l=2.4+(k*7%5)*.7;g.sheet((u,v)=>[Math.cos(a)*r*(1-.3*v)+(u-.5)*.07*Math.sin(a),-.1-v*l,Math.sin(a)*r*(1-.3*v)+(u-.5)*.07*Math.cos(a)],1,10,(u,v)=>[.3,.5,.8,Math.sin(v*40)>.5?.9:.2],(u,v)=>v*v*.9)}
  const N=30,m=new T.InstancedMesh(g.geo(),lifeMat({thin:1,glow:1.2,pre:'float pu=sin(t*1.4+float(gl_InstanceID)*2.1);p.xz*=1.+.10*pu*step(-.2,p.y);p.y*=1.-.07*pu;',post:'float q=float(gl_InstanceID);e.xyz+=vec3(sin(t*.07+q)*9.,sin(t*.23+q*1.7)*2.5,cos(t*.06+q*2.)*9.);',frag:'float fr=1.-abs(dot(N,v));al*=.8;',alpha:'mix(.42,.95,clamp(pow(fr,1.5)+c.a*.5,0.,1.))'}),N),q=new T.Matrix4();for(let i=0;i<N;i++){const a=i*2.4,d=24+i*6.5;q.makeScale(...Array(3).fill(.7+((i*7)%5)*.45));q.setPosition(38+Math.cos(a)*d,8+((i*53)%150),-60+Math.sin(a)*d);m.setMatrixAt(i,q)}m.frustumCulled=false;m.renderOrder=5;scene.add(m);
  // long-winged flyers

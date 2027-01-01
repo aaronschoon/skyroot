@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {U,M,Geo,loadPack,setTime,buildSky,lifeMat} from './gfx.js?v=2';
-import {buildWorld} from './world.js?v=2';
-import {buildRay,buildLeviathan,buildDrifters,buildHand,buildWing} from './life.js?v=2';
-import {buildBody} from './body.js?v=2';
-import {buildLush} from './lush.js?v=2';
-import {buildFlight} from './flight.js?v=2';
-import {buildSound} from './sound.js?v=2';
-import {buildStory,LINES,CP} from './story.js?v=2';
+import {U,M,Geo,loadPack,setTime,buildSky,lifeMat} from './gfx.js?v=3';
+import {buildWorld} from './world.js?v=3';
+import {buildRay,buildLeviathan,buildDrifters,buildHand,buildWing} from './life.js?v=3';
+import {buildBody} from './body.js?v=3';
+import {buildLush} from './lush.js?v=3';
+import {buildFlight} from './flight.js?v=3';
+import {buildSound} from './sound.js?v=3';
+import {buildStory,LINES,CP} from './story.js?v=3';
 T.ColorManagement.enabled=false;const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,mem=(k,d)=>{try{return localStorage[k]??d}catch{return d}},keep=(k,v)=>{try{localStorage[k]=v}catch{}};
 const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.xr.enabled=true;ren.xr.setReferenceSpaceType('local-floor');const fbs=Math.min(/Quest 3S/.test(navigator.userAgent)?.9:/Quest 3/.test(navigator.userAgent)?1:.85,+mem('skyScale',9));ren.xr.setFramebufferScaleFactor(fbs);ren.xr.setFoveation(.8);document.body.prepend(ren.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(74,1,.05,6000),rig=new T.Group();rig.add(cam);scene.add(rig);cam.position.y=1.62;
@@ -30,7 +30,7 @@ async function boot(){const msg=s=>$('msg').textContent=s;msg('Growing the mount
  // the sliding vine and its handle
  {const g=new Geo(),P=[];for(let i=0;i<=90;i++){const p=story.zip.curve.getPoint(i/90);P.push([p.x,p.y,p.z,.045+.015*Math.sin(i*1.7)])}g.tube(P,6,(u,v)=>[.12,.30,.22,Math.sin(u*420+v*6.28)>.75?.9:.04]);zipM=new T.Mesh(g.geo(),lifeMat());zipM.frustumCulled=false;scene.add(zipM);const h=new Geo();h.tube([[0,.60,0,.05],[0,.52,0,.075],[0,.42,0,.03],[0,.12,0,.022]],8,()=>[.16,.26,.24,.3]);const Q=[];for(let i=0;i<=20;i++){const a=i/20*6.2832;Q.push([Math.sin(a)*.17,Math.cos(a)*.10+.02,0,.024])}h.tube(Q,8,u=>[.55,.75,.65,.9]);zipH=new T.Mesh(h.geo(),lifeMat({glow:1.3}));scene.add(zipH)}
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(45),3));wisp=new T.Points(g,new M('uniform float px;varying float a;void main(){float i=float(gl_VertexID);vec3 p=vec3(sin(t*1.7+i*1.3),sin(t*2.3+i*2.1)*.8,cos(t*1.9+i*1.7))*(i<1.?0.:.10+.012*i);vec4 e=viewMatrix*modelMatrix*vec4(p,1.);a=i<1.?1.:.55;gl_Position=projectionMatrix*e;gl_PointSize=clamp(px*(i<1.?.34:.06)/-e.z,3.,px*.12);}','varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,0.,r);gl_FragColor=vec4(mix(vec3(1.,.75,.35),vec3(1.),k*k)*k*k*a,1.);}',{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));wisp.frustumCulled=false;wisp.renderOrder=7;scene.add(wisp)}
- snd.load(Object.keys(LINES));story.update(0);rig.position.copy(CP[0].v);ready=true;msg('');menu();flight.load().then(()=>{$('fly').disabled=false}).catch(e=>{console.error(e);$('fly').hidden=true});
+ snd.load(Object.keys(LINES));story.update(0);rig.position.copy(CP[0].v);ready=true;msg('');menu();flight.load({sky,lush}).then(()=>{$('fly').disabled=false}).catch(e=>{console.error(e);$('fly').hidden=true});
  const vr=await navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false);$('vr').hidden=!vr;$('pc').className=vr?'alt':'go';$('hint').textContent=vr?'Put the headset on, then choose Climb in VR.':'For the real thing, open this page in the Meta Quest Browser.'}
 function menu(){playing=false;$('menu').hidden=false;$('hud').hidden=true;const c=+mem('skyCp',0);$('cont').hidden=!(c>0);$('cont').textContent='Start from '+(CP[c]?.n||'the last blossom');for(const b of document.querySelectorAll('button'))b.disabled=!ready||b.id==='fly'&&!flight?.ready;$('go0').textContent=c>0?'Start from the bottom':'';$('go0').hidden=!(c>0);const t=+mem('skyBest',0);$('best').textContent=t?'Best climb '+(t/60|0)+':'+String(t%60).padStart(2,'0'):''}
 let from=0;function play(i){from=i;snd.start();$('menu').hidden=true;$('hud').hidden=false;playing=true;look.yaw=i===11?1.57:CP[i===10?2:i].yaw;look.pitch=-.05;story.start(i)}
