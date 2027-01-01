@@ -1,6 +1,6 @@
 // The climber: two hands that take hold of things, a body that hangs from them, and gravity.
 import * as T from 'three';
-import {U} from './gfx.js?v=3';
+import {U} from './gfx.js?v=4';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 export function buildBody({rig,cam,world,snd,pulse,xr}){
  const head=V(),vel=V(),hands={left:{pos:V(),q:new T.Quaternion(),grip:false,was:false,hold:null,off:V(),near:null},right:{pos:V(),q:new T.Quaternion(),grip:false,was:false,hold:null,off:V(),near:null}};

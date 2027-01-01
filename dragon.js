@@ -1,6 +1,6 @@
 // Veyra, the sky dragon: antlered, moss-dark and copper, with light running under her skin. Nose at -z, about sixteen metres from tip to tip.
 import * as T from 'three';
-import {U,M,Geo} from './gfx.js?v=3';
+import {U,M,Geo} from './gfx.js?v=4';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const KEY=[[-4.95,.62,.27,.27],[-4.2,.60,.30,.31],[-3.3,.50,.36,.38],[-2.4,.34,.50,.52],[-1.4,.14,.78,.80],[-.2,0,1.0,1.02],[1.0,0,.92,.96],[2.2,.06,.66,.70],[3.4,.12,.42,.44],[5.2,.12,.28,.29],[7.6,.05,.17,.17],[10.2,0,.07,.07],[11.4,0,.02,.02]];
 export const spine=z=>{let i=0;while(i<KEY.length-2&&z>KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],t=Math.min(1,Math.max(0,(z-a[0])/(b[0]-a[0]))),p=KEY[Math.max(0,i-1)],q=KEY[Math.min(KEY.length-1,i+2)],h=k=>{const m=(b[k]-p[k])*.5,n=(q[k]-a[k])*.5;return(2*t**3-3*t*t+1)*a[k]+(t**3-2*t*t+t)*m+(-2*t**3+3*t*t)*b[k]+(t**3-t*t)*n};return[h(1),Math.max(.015,h(2)),Math.max(.015,h(3))]};

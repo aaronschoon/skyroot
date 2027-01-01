@@ -28,6 +28,6 @@ export function buildSound(){let ac=null,out,wind,noise,cho,mut=false;const S={}
  S.music=()=>{mut=!mut;if(mus)mus.gain.value=mut?0:.55;return!mut};
  S.update=(sp,h,down)=>{if(!ac)return;const t=ac.currentTime;wind.g.gain.setTargetAtTime(.022+h*.035+Math.min(.5,Math.pow(sp/26,1.6)*.5),t,.15);wind.f.frequency.setTargetAtTime(210+h*130+sp*26,t,.15);wind.g2.gain.setTargetAtTime(.006+h*.014+Math.min(.10,sp*.004),t,.3);wind.f2.frequency.setTargetAtTime(700+Math.sin(t*.37)*260+Math.sin(t*.91)*130+sp*30,t,.3)};
  // spoken lines
- const buf={};let cur=null,q=[];S.load=ids=>{for(const k of ids)fetch('voice/'+k+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)buf[k]=b}).catch(()=>{})};
+ const buf={};let cur=null,q=[];S.load=ids=>{for(const k of ids)fetch('voice/'+k+'.mp3?v=4').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)buf[k]=b}).catch(()=>{})};
  S.say=async k=>{if(!ac||!buf[k])return 0;let b=buf[k];if(b instanceof ArrayBuffer)b=buf[k]=ac.decodeAudioData(b);if(b.then)b=buf[k]=await b;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g).connect(out);const w=ac.createGain();w.gain.value=.16;g.connect(w).connect(rv);try{cur?.stop()}catch{}cur=s;s.start();return b.duration};
  return S}

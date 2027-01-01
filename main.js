@@ -1,12 +1,13 @@
 import * as T from 'three';
-import {U,M,Geo,loadPack,setTime,buildSky,lifeMat} from './gfx.js?v=3';
-import {buildWorld} from './world.js?v=3';
-import {buildRay,buildLeviathan,buildDrifters,buildHand,buildWing} from './life.js?v=3';
-import {buildBody} from './body.js?v=3';
-import {buildLush} from './lush.js?v=3';
-import {buildFlight} from './flight.js?v=3';
-import {buildSound} from './sound.js?v=3';
-import {buildStory,LINES,CP} from './story.js?v=3';
+import {buildTurf} from './turf.js?v=4';
+import {U,M,Geo,loadPack,setTime,buildSky,lifeMat} from './gfx.js?v=4';
+import {buildWorld} from './world.js?v=4';
+import {buildRay,buildLeviathan,buildDrifters,buildHand,buildWing} from './life.js?v=4';
+import {buildBody} from './body.js?v=4';
+import {buildLush} from './lush.js?v=4';
+import {buildFlight} from './flight.js?v=4';
+import {buildSound} from './sound.js?v=4';
+import {buildStory,LINES,CP} from './story.js?v=4';
 T.ColorManagement.enabled=false;const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,mem=(k,d)=>{try{return localStorage[k]??d}catch{return d}},keep=(k,v)=>{try{localStorage[k]=v}catch{}};
 const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.xr.enabled=true;ren.xr.setReferenceSpaceType('local-floor');const fbs=Math.min(/Quest 3S/.test(navigator.userAgent)?.9:/Quest 3/.test(navigator.userAgent)?1:.85,+mem('skyScale',9));ren.xr.setFramebufferScaleFactor(fbs);ren.xr.setFoveation(.8);document.body.prepend(ren.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(74,1,.05,6000),rig=new T.Group();rig.add(cam);scene.add(rig);cam.position.y=1.62;
@@ -23,14 +24,14 @@ function words(dt){const on=U.t.value<tEnd,a=on?T1:'',b=on?T2:'',s=story?.sub||'
  if(k!==drawn){drawn=k;const g=tg;g.clearRect(0,0,1024,420);g.textAlign='center';g.shadowColor='rgba(0,20,30,.9)';g.shadowBlur=14;g.fillStyle='#fff';if(a){g.font='500 84px Gloock,Georgia,serif';g.fillText(a,512,90)}g.font='500 36px "Instrument Sans",sans-serif';g.fillStyle='#d5fff4';let y=146;for(const l of wrapT(g,b,900)){g.fillText(l,512,y);y+=44}g.fillStyle='#fff3cf';g.font='600 46px "Instrument Sans",sans-serif';y=Math.max(y+14,270);let L=wrapT(g,s,960),h=56;if(L.length>3){g.font='600 38px "Instrument Sans",sans-serif';L=wrapT(g,s,980);h=45}for(const l of L){g.fillText(l,512,y);y+=h}tt.needsUpdate=true}
  panel.visible=!!(a||b||s);if(panel.visible){cam.getWorldDirection(_a);_a.y*=.55;_a.normalize();_b.copy(body.head).addScaledVector(_a,1.9);_b.y-=.42;if(panel.position.distanceTo(_b)>1.6)panel.position.copy(_b);else panel.position.lerp(_b,Math.min(1,dt*3.2));panel.lookAt(body.head)}}
 const _a=V(),_b=V(),_c=V(),_q=new T.Quaternion(),_e=new T.Euler();
-let noFly=false,flight,lush,world,body,story,ray,lev,sky,hd={},wg={},wisp,zipM,zipH,ready=false,playing=false,vig=mem('skyVig','1')==='1',snap=mem('skySnap','1')==='1',stT=false,pa={},beat=0,clickQ=false,slow=0;
+let noFly=false,turf,flight,lush,world,body,story,ray,lev,sky,hd={},wg={},wisp,zipM,zipH,ready=false,playing=false,vig=mem('skyVig','1')==='1',snap=mem('skySnap','1')==='1',stT=false,pa={},beat=0,clickQ=false,slow=0;
 // ---------- start up
 async function boot(){const msg=s=>$('msg').textContent=s;msg('Growing the mountains…');setTime(.04);await loadPack();world=await buildWorld(scene,k=>msg('Growing the mountains… '+Math.round(k*100)+'%'));sky=buildSky(ren,scene);sky.all();ray=buildRay(scene);lev=buildLeviathan(scene);buildDrifters(scene);
  body=buildBody({rig,cam,world,snd,pulse,xr});flight=buildFlight({scene,body,world,snd,lev,toast,veil,pulse,rig,xr,CP});story=buildStory({scene,body,world,snd,ray,lev,toast,veil,pulse,rig,cam,xr,flight});flight.story(story);lush=buildLush(scene,world,sky,CP.map(c=>c.v));for(const s of['left','right']){hd[s]=buildHand(s);scene.add(hd[s]);wg[s]=buildWing(s);scene.add(wg[s])}
  // the sliding vine and its handle
  {const g=new Geo(),P=[];for(let i=0;i<=90;i++){const p=story.zip.curve.getPoint(i/90);P.push([p.x,p.y,p.z,.045+.015*Math.sin(i*1.7)])}g.tube(P,6,(u,v)=>[.12,.30,.22,Math.sin(u*420+v*6.28)>.75?.9:.04]);zipM=new T.Mesh(g.geo(),lifeMat());zipM.frustumCulled=false;scene.add(zipM);const h=new Geo();h.tube([[0,.60,0,.05],[0,.52,0,.075],[0,.42,0,.03],[0,.12,0,.022]],8,()=>[.16,.26,.24,.3]);const Q=[];for(let i=0;i<=20;i++){const a=i/20*6.2832;Q.push([Math.sin(a)*.17,Math.cos(a)*.10+.02,0,.024])}h.tube(Q,8,u=>[.55,.75,.65,.9]);zipH=new T.Mesh(h.geo(),lifeMat({glow:1.3}));scene.add(zipH)}
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(45),3));wisp=new T.Points(g,new M('uniform float px;varying float a;void main(){float i=float(gl_VertexID);vec3 p=vec3(sin(t*1.7+i*1.3),sin(t*2.3+i*2.1)*.8,cos(t*1.9+i*1.7))*(i<1.?0.:.10+.012*i);vec4 e=viewMatrix*modelMatrix*vec4(p,1.);a=i<1.?1.:.55;gl_Position=projectionMatrix*e;gl_PointSize=clamp(px*(i<1.?.34:.06)/-e.z,3.,px*.12);}','varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,0.,r);gl_FragColor=vec4(mix(vec3(1.,.75,.35),vec3(1.),k*k)*k*k*a,1.);}',{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));wisp.frustumCulled=false;wisp.renderOrder=7;scene.add(wisp)}
- snd.load(Object.keys(LINES));story.update(0);rig.position.copy(CP[0].v);ready=true;msg('');menu();flight.load({sky,lush}).then(()=>{$('fly').disabled=$('wan').disabled=false}).catch(e=>{console.error(e);noFly=true;$('fly').hidden=true;$('wan').disabled=false});
+ snd.load(Object.keys(LINES));story.update(0);rig.position.copy(CP[0].v);ready=true;msg('');menu();turf=buildTurf({scene,world});{const P=lush.pools,H=world.holds.filter(h=>!h.par&&h.n.y>.3),ok=p=>{for(const q of P)if(Math.abs(q.y-p.y)<2&&Math.hypot(q.x-p.x,q.z-p.z)<q.r+.22)return 0;for(const h of H)if(h.p.distanceToSquared(p)<.22)return 0;return 1};for(const n of'ABCDE'){turf.sow(n,17,ok,.40);turf.far(n,.35,ok,2.0)}turf.done();if(/Quest 3S/.test(navigator.userAgent))turf.k=.7;else if(/Quest/.test(navigator.userAgent)&&!/Quest 3/.test(navigator.userAgent))turf.k=.5}flight.load({sky,lush,turf}).then(()=>{$('fly').disabled=$('wan').disabled=false}).catch(e=>{console.error(e);noFly=true;$('fly').hidden=true;$('wan').disabled=false});
  const vr=await navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false);$('vr').hidden=!vr;$('pc').className=vr?'alt':'go';$('hint').textContent=vr?'Put the headset on, then choose Climb in VR.':'For the real thing, open this page in the Meta Quest Browser.'}
 function menu(){playing=false;$('menu').hidden=false;$('hud').hidden=true;const c=+mem('skyCp',0);$('cont').hidden=!(c>0);$('cont').textContent='Start from '+(CP[c]?.n||'the last blossom');for(const b of document.querySelectorAll('button'))b.disabled=!ready||b.id==='fly'&&!flight?.ready||b.id==='wan'&&!flight?.ready&&!noFly;$('go0').textContent=c>0?'Start from the bottom':'';$('go0').hidden=!(c>0);const t=+mem('skyBest',0);$('best').textContent=t?'Best climb '+(t/60|0)+':'+String(t%60).padStart(2,'0'):''}
 let from=0;function play(i){from=i;snd.start();$('menu').hidden=true;$('hud').hidden=false;playing=true;look.yaw=i===11?1.57:CP[i===10?2:i].yaw;look.pitch=-.05;story.start(i)}
@@ -60,11 +61,11 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);if(!ready)return;const 
   const g=story.goal();wisp.visible=!!g&&!story.done;if(g){_a.subVectors(body.head,g).setLength(.35).add(g);_a.y+=.15;wisp.position.lerp(_a,Math.min(1,dt*2.2))}
   // the heart knows when you look down
   const ht=body.head.y+205;cam.getWorldDirection(_a);if(_a.y<-.55&&body.mode!=='walk'&&!body.seat&&body.mode!=='wing'){beat-=dt;if(beat<0){beat=.72;snd.beat(.5)}}snd.ear={x:body.head.x,y:body.head.y,z:body.head.z,yaw:xr()?body.yaw():look.yaw};snd.high=clamp(body.head.y/150,0,1);snd.update(body.mode==='climb'?0:body.vel.length(),snd.high,_a.y)}
- world.q=xr()?.74:1;lush.update(dt,body.head,paused?9:body.vel.length(),snd);if(!paused&&story.wander&&lush.quiet>.5&&!story.sat){story.sat=true;story.say('m2')}
+ world.q=xr()?.74:1;turf.update(body.head);lush.update(dt,body.head,paused?9:body.vel.length(),snd);if(!paused&&story.wander&&lush.quiet>.5&&!story.sat){story.sat=true;story.say('m2')}
  lev.update(dt);zipH.position.copy(story.zh.p);showHands(dt);words(dt);
  const sp=body.vel.length(),sv=xr()&&vig&&!paused?clamp((body.mode==='climb'?0:(sp-4)/22)+Math.abs(tv)*.3,0,1)*(body.seat?.2:.42):0;const u=shade.material.uniforms;u.s.value+=(sv-u.s.value)*.1;const inR=paused?0:clamp(-world.sdf(body.head)*6+.25,0,.96)*(world.sdf(body.head)<.03?1:0);u.d.value+=(inR-u.d.value)*.3;shade.visible=u.s.value>.01||u.d.value>.01;
  if(!xr()&&playing)$('alt').textContent=Math.max(0,Math.round(body.head.y+205))+' m above the clouds';
- if(xr()){slow=clamp(slow+(dt>.0195?dt:-dt*.5),0,4);if(slow>3){slow=0;if(ren.xr.getFoveation()<1)ren.xr.setFoveation(1);else keep('skyScale',Math.max(.7,fbs-.1))}}
+ if(xr()){slow=clamp(slow+(dt>.0195?dt:-dt*.5),0,4);if(slow>3){slow=0;if(ren.xr.getFoveation()<1)ren.xr.setFoveation(1);else if(turf.k>.5)turf.k-=.2;else keep('skyScale',Math.max(.7,fbs-.1))}}
  ren.render(scene,cam)}
-ren.setAnimationLoop(frame);window.G={T,ren,scene,cam,rig,look,keys,U,inp,ctl,frame,play,menu,CP,snd,setTime,get world(){return world},get body(){return body},get story(){return story},get ray(){return ray},get lush(){return lush},get flight(){return flight},get lev(){return lev},get sky(){return sky},get ready(){return ready},hd,wg};
+ren.setAnimationLoop(frame);window.G={T,ren,scene,cam,rig,look,keys,U,inp,ctl,frame,play,menu,CP,snd,setTime,get world(){return world},get body(){return body},get story(){return story},get ray(){return ray},get lush(){return lush},get turf(){return turf},get flight(){return flight},get lev(){return lev},get sky(){return sky},get ready(){return ready},hd,wg};
 boot().catch(e=>{console.error(e);$('msg').textContent='Something went wrong while loading ('+e.message+'). Check the connection and reload the page.'});

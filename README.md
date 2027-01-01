@@ -19,4 +19,4 @@ Wake the Heart and a sky dragon comes to the summit. Put a hand on her brow to c
 ## The Mother Tree
 On the way home she carries you over a lake with one enormous tree growing out of it. "Just wander" starts on its shore; the water holds your weight.
 
-`garden.js` is the tree, the lake and its reflection, `wild.js` is the sky whales and the shoal that flies beside you. `tools/garden_bake.py` sculpts the island. The clouds are lit ahead of time by `tools/cloud_noise.py` and `tools/cloud_bake.py`, and the sea of cloud by `tools/sea_bake.py`.
+`garden.js` is the tree, the lake and its reflection, `turf.js` is the carpet of grass, ferns and wildflowers (it paints its own pictures of them, keeps the nearest ones in a single draw call, and thins itself out if the headset falls behind), `wild.js` is the sky whales and the shoal that flies beside you. `tools/garden_bake.py` sculpts the island. The clouds are lit ahead of time by `tools/cloud_noise.py` and `tools/cloud_bake.py`, and the sea of cloud by `tools/sea_bake.py`.
