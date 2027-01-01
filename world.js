@@ -1,7 +1,7 @@
 // The place itself: hanging mountains, the holds you climb by, everything that grows, and the sea of cloud a long way down.
 import * as T from 'three';
-import {U,GL,M,rockMat,lifeMat,Geo} from './gfx.js?v=5';
-import {shape,scanMat,leaves,leafMat,clusters,layer,names as scans} from './scan.js?v=5';
+import {U,GL,M,rockMat,lifeMat,Geo} from './gfx.js?v=6';
+import {shape,scanMat,leaves,leafMat,clusters,layer,names as scans} from './scan.js?v=6';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 let seed=11;export const rnd=()=>(seed=seed*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rnd();
 export const TOP={A:24.4,C:58.4,D:45.3,E:149.4};
@@ -35,6 +35,7 @@ export async function buildWorld(scene,shade,progress=()=>{}){
  const extra=(n,leg,pts)=>{const m=new T.InstancedMesh(hg,hm,pts.length);pts.forEach(([before,x,y,z,dx,dy,dz],k)=>{const p=V(x,y,z),d=V(dx,dy,dz).normalize();let c=0;while(sdf(p)>.01&&c++<200)p.addScaledVector(d,Math.max(.008,sdf(p)*.5));const nn=grad(p).clone(),o={p:p.clone().addScaledVector(nn,.045),n:nn,isl:n,leg,i:before-.5+k*.01,t:0,gone:0,base:p.clone(),sz:1.05,m,k,rot:new T.Quaternion().setFromUnitVectors(Z,nn)};m.setMatrixAt(k,_m.compose(o.base,o.rot,_s.setScalar(o.sz)));m.setColorAt(k,new T.Color(1,1,1));holds.splice(holds.findIndex(h=>h.leg===leg&&h.i===before),0,o)});m.frustumCulled=false;isl[n].near.add(m)};
  {const B2=holds.filter(h=>h.leg===2),mid=i=>{const q=B2.findIndex(h=>h.i===i),h=B2[q];let b=null,bd=9;for(let j=Math.max(0,q-3);j<q;j++){const l=B2[j].p.distanceTo(h.p);if(l<bd){bd=l;b=B2[j]}}const n=h.n.clone().add(b.n).normalize(),p=h.p.clone().lerp(b.p,.5);for(let c=0;c<30;c++){const d=sdf(p);if(Math.abs(d)<.01)break;p.addScaledVector(grad(p),-d*.7)}return[i,p.x,p.y,p.z,-n.x,-n.y,-n.z]};const f=B2[0].i;
   extra('B',2,[...[[28.75,1.2],[29.05,1.5],[29.35,1.25],[29.65,1.55],[29.95,1.3]].map(([x,h])=>[f,x,26+h,-25.4,0,0,-1]),mid(14),mid(61)])}
+ for(const[l,a,b]of[[1,95,108],[2,75,88],[3,39,49],[4,11,27],[4,30,41],[4,72,87]]){const L=holds.filter(h=>h.leg===l),A=L.find(h=>h.i===a),B=L.find(h=>h.i===b);for(const h of L)if(h.i>=a&&h.i<b){h.sz=0;h.m.setMatrixAt(h.k,_m.compose(h.base,h.rot,_s.setScalar(0)));if(h!==A)holds.splice(holds.indexOf(h),1)}A.sling=B;A.amber=false}
  // ---------- drifting rocks between the second mountain and the third
  const drift=[],da=V(44.6,43.15,-29.9),db=V(62.9,47.9,-24.9),ax=db.clone().sub(da),dyaw=Math.atan2(-ax.z,ax.x);const ND=7;
  for(let i=0;i<ND;i++){const t=(i+.5)/ND,n='d'+i%2,{G,h}=geos[n],g=new T.Group();g.home=da.clone().addScaledVector(ax,t);g.ph=i*1.9;const m=new T.Mesh(G[0][0],fine);m.position.fromArray(h.lo);m.scale.setScalar(h.size);g.add(m);g.rotation.y=dyaw;scene.add(g);const hh=W.holds[n],im=new T.InstancedMesh(hg,hm,hh.length);im.frustumCulled=false;g.add(im);

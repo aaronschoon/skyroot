@@ -9,11 +9,11 @@ Credits
 - World, creatures, plants, sound and music: made for this game
 
 ## The dragon
-Wake the Heart and a sky dragon comes to the summit. Put a hand on her brow to climb on, or choose "Fly the dragon" in the menu.
+Wake the Heart and a sky dragon comes to the summit. Put a hand on her brow to climb on. She is earned: until then "Fly the dragon" is hidden in the menu and nothing answers the whistle in Wander.
 
 - Headset: squeeze the grips to take the reins. Pull back to climb, push forward to dive, tip your hands to turn. Trigger is fire, A beats her wings. Let go and she follows the route herself.
 - Computer: the mouse steers, hold the button for fire, Space for speed.
-- In Wander, Y (or F) calls her, catches you if you are falling, and sends her down to land.
+- In Wander, Y (or F) calls her, and sends her down to land. If you fall she comes by herself. Before you have won her, a fall puts you back where you last stood.
 
 `dragon.js` is her body, `flight.js` is the riding and the route, `tools/gorge_bake.py` sculpts the gorge, the hollow mountain and the arches.
 
@@ -26,3 +26,9 @@ On the way home she carries you over a lake with one enormous tree growing out o
 `scan.js` loads the scanned cliffs, trees and plants (trimmed by `tools/scan/`), draws them, and keeps a shadow map of the world as the sun sees it. `breeze.js` is the leaves and petals on the wind, and the butterflies. A single gust value bends the grass and trees, drives the leaves and is what you hear: `sound.js` places waterfalls, rustling trees, the lake, birds, crickets and frogs where they actually are.
 
 If a headset falls behind, `easeTo` in `main.js` gives detail back a step at a time. It tries one step richer on the next visit.
+
+## Going further
+`swing.js` has the three ways to cross a gap: red pods that bend (pull down hard, let go, be thrown), vines to swing on, and the living thread (point at rock, hold the trigger, tug to speed up). `mist.js` is the curtains of falling water and the banks of cloud you pass through.
+
+## The world notices you
+`sense.js` runs two small simulations on a 16 metre grid that follows the player. Water carries real waves from hands, feet, landings and falling petals, with drops and sound. Grass, flowers, ferns and hanging leaves are pushed aside by hands and body, stay flattened behind you, and spring back. The dragon's wings press the meadow down.

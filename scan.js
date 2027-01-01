@@ -1,6 +1,6 @@
 // Real things, scanned: cliffs, boulders, trees and plants from Poly Haven (CC0), trimmed by tools/scan/bake.js. One material draws them all.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=5';
+import {U,M} from './gfx.js?v=6';
 const LAY=1024;let H,B;export const spr={value:null},sc={value:null},sn={value:null};
 const pic=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('could not load '+u));i.src=u});
 const px=(i,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,w,h);return g.getImageData(0,0,w,h).data};
@@ -14,7 +14,7 @@ export const names=re=>Object.keys(H.m).filter(k=>re.test(k)),info=n=>H.m[n],lay
 export function shape(parts){let nv=0,ni=0;for(const[n]of parts){nv+=H.m[n].nv;ni+=H.m[n].ni}const P=new Float32Array(nv*3),N=new Float32Array(nv*3),X=new Float32Array(nv*2),K=new Uint8Array(nv),I=nv<65536?new Uint16Array(ni):new Uint32Array(ni),v=new T.Vector3(),nm=new T.Matrix3();let a=0,b=0;
  for(const[n,m]of parts){const h=H.m[n],p=new Uint16Array(B,h.o[0],h.nv*4),q=new Int8Array(B,h.o[1],h.nv*4),u=new Int16Array(B,h.o[2],h.nv*2),I0=h.nv<65536?new Uint16Array(B,h.o[3],h.ni):new Uint32Array(B,h.o[3],h.ni),s=h.s/65535;if(m)nm.getNormalMatrix(m);for(let i=0;i<h.nv;i++){v.set(p[i*4]*s+h.lo[0],p[i*4+1]*s+h.lo[1],p[i*4+2]*s+h.lo[2]);if(m)v.applyMatrix4(m);v.toArray(P,(a+i)*3);v.set(q[i*4],q[i*4+1],q[i*4+2]);if(m)v.applyMatrix3(nm);v.normalize().toArray(N,(a+i)*3);X[(a+i)*2]=u[i*2]/32767*h.um;X[(a+i)*2+1]=u[i*2+1]/32767*h.um;K[a+i]=h.l}for(let i=0;i<h.ni;i++)I[b+i]=I0[i]+a;a+=h.nv;b+=h.ni}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(X,2));g.setAttribute('ly',new T.BufferAttribute(K,1));g.setIndex(new T.BufferAttribute(I,1));g.computeBoundingSphere();return g}
-const PUSH='for(int i=0;i<2;i++){vec3 d=e.xyz-hp[i];float l=length(d)+.001;e.xyz+=d/l*exp(-l*l*7.)*.2*min(1.,hh*3.);}{vec2 d=e.xz-cameraPosition.xz;float l=length(d)+.001;e.xz+=d/l*smoothstep(.6,.1,l)*.25*min(1.,hh*2.);}';
+const PUSH='for(int i=0;i<2;i++){vec3 d=e.xyz-hp[i];float l=length(d)+.001;e.xyz+=d/l*exp(-l*l*7.)*.2*min(1.,hh*3.);}{vec2 d=e.xz-cameraPosition.xz;float l=length(d)+.001;e.xz+=d/l*smoothstep(.6,.1,l)*.25*min(1.,hh*2.);vec2 fb=fld(e.xz).xy;float u=min(1.,hh*2.2);e.xz+=fb*u*min(hh,.9)*.85;e.y-=dot(fb,fb)*u*hh*.38;}';
 // kind: 'rock' stands in weather and gathers moss; 'plant' is thin, bends and lets the sun through; 'wood' is bark
 export function scanMat(kind,o={}){const pl=kind==='plant',wd=kind==='wood';return new M(`attribute float ly;varying vec2 k;varying vec3 w,n,q0;flat varying float l;varying float oc,hu;void main(){k=uv;l=ly;
 #ifdef USE_INSTANCING

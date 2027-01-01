@@ -1,8 +1,8 @@
 // What is underfoot: a carpet of fine grass, clover, fern and wild flowers that follows you about, so the ground is alive wherever you look.
 // Every tuft is one card carrying a photograph of real plants (taken by tools/scan/bake.js). Flowers gather in drifts of a colour.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=5';
-import {spr,CELL} from './scan.js?v=5';
+import {U,M} from './gfx.js?v=6';
+import {spr,CELL} from './scan.js?v=6';
 let s0=9091;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildTurf({scene,world}){const F={},cells=new Map(),C=5,MAX=26000,FAR=44;
  const g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1,1,2).translate(0,.5,0);g.index=q.index;g.setAttribute('position',q.attributes.position);const A=new Float32Array(MAX*4),B=new Float32Array(MAX*4),aa=new T.InstancedBufferAttribute(A,4),bb=new T.InstancedBufferAttribute(B,4);aa.setUsage(T.DynamicDrawUsage);bb.setUsage(T.DynamicDrawUsage);g.setAttribute('a',aa);g.setAttribute('b',bb);g.instanceCount=0;
@@ -32,8 +32,11 @@ st*=.35;
 #endif
 p.xz+=aw*y*S*st*.85;p.y-=y*S*st*st*.26;}
   // wind: a shiver always, and fronts of gust that lay it over and show its pale side
-  vec2 g=gust(o.xz);float gwl=length(g);p.xz+=(g*.62+vec2(sin(t*2.3+o.x*.9+id*6.),cos(t*1.9+o.z*.8+id*9.))*(.03+.10*gwl))*y*y*S;p.y-=gwl*gwl*.16*y*S;
-  for(int i=0;i<2;i++){vec3 e=p-hp[i];float l=length(e)+.001;p+=e/l*exp(-l*l*6.)*.25*y;}{vec2 e=p.xz-cameraPosition.xz;float l=length(e)+.001;p.xz+=e/l*smoothstep(.55,.1,l)*.3*y;p.y-=smoothstep(.55,.1,l)*.22*y*S;}
+  vec2 g=gust(o.xz);float gwl=length(g);p.xz+=(g*.62+vec2(sin(t*2.3+o.x*.9+id*6.),cos(t*1.9+o.z*.8+id*9.))*(.03+.10*gwl))*y*y*S;p.y-=min(1.2,gwl*gwl)*.16*y*S;
+#ifndef BIG
+  {vec2 fb=fld(o.xz).xy;p.xz+=fb*y*S*1.05;p.y-=dot(fb,fb)*.55*y*S;}
+#endif
+  for(int i=0;i<2;i++){vec3 e=p-hp[i];float l=length(e)+.001;p+=e/l*exp(-l*l*6.)*.25*y;}{vec2 e=p.xz-cameraPosition.xz;float l=length(e)+.001;p.xz+=e/l*smoothstep(.45,.1,l)*.15*y;}
   k=cell(ty,vec2(position.x+.5,y*.99));gy=y;
   vec3 v=normalize(p-cameraPosition);float sh=shd1(o+N0*.35),nl=max(dot(N0,sunD),0.)*.8+.2,th=pow(max(dot(v,sunD),0.),3.);float va=vn(o.xz*.33),vb=vn(o.xz*.09+40.);
   vec3 tn=mix(vec3(.62,1.12,.46),vec3(.46,1.05,.80),smoothstep(.40,.75,vb));tn=mix(tn,vec3(1.20,1.12,.42),smoothstep(.66,.95,va)*.5);

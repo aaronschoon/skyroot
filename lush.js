@@ -1,7 +1,7 @@
 // The close-up world: still pools, shafts of light, halos round everything that glows, and plants that notice you.
 import * as T from 'three';
-import {U,M,Geo,rockMat,lifeMat} from './gfx.js?v=5';
-import {shape,scanMat} from './scan.js?v=5';
+import {U,M,Geo,rockMat,lifeMat} from './gfx.js?v=6';
+import {shape,scanMat} from './scan.js?v=6';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);let s0=77;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildLush(scene,world,sky,avoid){
  const L={pools:[],quiet:0},UP=V(0,1,0),_m=new T.Matrix4(),_q=new T.Quaternion(),_s=V(),_p=V(),_e=new T.Euler();const cube=sky.dome.material.uniforms.c;
@@ -9,7 +9,7 @@ export function buildLush(scene,world,sky,avoid){
  // ---------- pools: find the flattest ground, ring it with stone, fill it
  const want=[['A',.5,-1.6,1.9,30],['C',80,-13,2.5,66],['D',65.5,-147.5,2.1,50],['B',33,-28,1.5,74]];
  const wm=new M('varying vec3 w;varying vec2 k;void main(){vec4 e=modelMatrix*vec4(position,1.);k=position.xz;w=e.xyz;gl_Position=projectionMatrix*viewMatrix*e;}',`uniform samplerCube cube;varying vec3 w;varying vec2 k;
-  vec2 wv(vec2 p){vec2 g=vec2(0.);for(int i=0;i<4;i++){float a=t-rip[i].w;if(a<5.&&abs(rip[i].y-w.y)<.8){vec2 o=p-rip[i].xz;float d=length(o)+.001,x=d-a*.9;g+=o/d*cos(x*19.)*exp(-abs(x)*3.2-a*.7)*.5;}}for(int i=0;i<2;i++){vec3 h=hp[i];float n=smoothstep(.45,.05,abs(h.y-w.y));if(n>0.){vec2 o=p-h.xz;float d=length(o)+.001;g+=o/d*cos(d*26.-t*11.)*exp(-d*3.4)*.55*n;}}return g;}
+  vec2 wv(vec2 p){vec2 g=abs(wy-w.y)<.4?fld(p).zw*1.6:vec2(0.);for(int i=0;i<4;i++){float a=t-rip[i].w;if(a<5.&&abs(rip[i].y-w.y)<.8){vec2 o=p-rip[i].xz;float d=length(o)+.001,x=d-a*.9;g+=o/d*cos(x*19.)*exp(-abs(x)*3.2-a*.7)*.5;}}for(int i=0;i<2;i++){vec3 h=hp[i];float n=smoothstep(.45,.05,abs(h.y-w.y));if(n>0.){vec2 o=p-h.xz;float d=length(o)+.001;g+=o/d*cos(d*26.-t*11.)*exp(-d*3.4)*.55*n;}}return g;}
   void main(){vec3 v=normalize(cameraPosition-w);float r=length(k);vec2 s=(texture2D(cl,w.xz*.16+t*.011).rg+texture2D(cl,w.zx*.23-t*.014).gr-1.)*.085;vec2 g=s+wv(w.xz);vec3 N=normalize(vec3(-g.x,1.,-g.y)),I=reflect(-v,N);I.y=abs(I.y);
    vec3 sk=pow(textureCube(cube,I).rgb,vec3(2.2))*1.9;float f=.03+.97*pow(1.-max(dot(N,v),0.),4.);vec2 o=-v.xz/max(v.y,.16);
    vec3 c=vec3(.005,.045,.055);float gl=.22+.9*max(night,wake(w));
