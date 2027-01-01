@@ -1,8 +1,8 @@
 // What is underfoot: a carpet of fine grass, clover, fern and wild flowers that follows you about, so the ground is alive wherever you look.
 // Every tuft is one card carrying a photograph of real plants (taken by tools/scan/bake.js). Flowers gather in drifts of a colour.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=7';
-import {spr,CELL} from './scan.js?v=7';
+import {U,M} from './gfx.js?v=8';
+import {spr,CELL} from './scan.js?v=8';
 let s0=9091;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildTurf({scene,world}){const F={},cells=new Map(),C=5,MAX=26000,FAR=44;
  const g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1,1,2).translate(0,.5,0);g.index=q.index;g.setAttribute('position',q.attributes.position);const A=new Float32Array(MAX*4),B=new Float32Array(MAX*4),aa=new T.InstancedBufferAttribute(A,4),bb=new T.InstancedBufferAttribute(B,4);aa.setUsage(T.DynamicDrawUsage);bb.setUsage(T.DynamicDrawUsage);g.setAttribute('a',aa);g.setAttribute('b',bb);g.instanceCount=0;
@@ -16,7 +16,7 @@ float keep=2.,vis=smoothstep(nb,nb*1.5,d)*smoothstep(420.,330.,d);
 #else
 float keep=mix(1.,.13,sqrt(dk)*(2.-sqrt(dk))*.55+.45*dk),vis=smoothstep(keep+.06,keep-.06,rk)*smoothstep(${FAR}.,${FAR-9}.,d);
 #endif
-vec4 dr=drf(o.xz);float h=fract(id*91.7),h2_=fract(id*57.31),zn=vn(o.xz*.062+3.),fl=step(h,dr.w*.80+.05),tm=.12,ty;
+vec4 dr=drf(o.xz);float h=fract(id*91.7),h2_=fract(id*57.31),zn=vn(o.xz*.062+3.),fl=step(h,dr.w*.50+.035),tm=.12,ty;
   if(fl>.5){ty=zn<.32?(h2_<.3?11.:h2_<.55?12.:h2_<.8?23.:10.):zn<.45?(h2_<.45?8.:h2_<.8?9.:13.):zn<.59?(h2_<.3?6.:h2_<.65?7.:h2_<.85?5.:13.):zn<.73?(h2_<.5?7.:h2_<.8?6.:5.):(h2_<.4?10.:h2_<.8?7.:6.);tm=zn<.45?.10:zn<.59?.45:.92;}
   else ty=h2_<.24?0.:h2_<.46?1.:h2_<.58?4.:h2_<.66?3.:h2_<.71?2.:h2_<.77?21.:h2_<.83?14.:h2_<.88?15.:h2_<.91?5.:h2_<.94?19.:h2_<.96?20.:h2_<.98?17.:16.;
 #ifdef BIG
@@ -32,17 +32,17 @@ st*=.35;
 #endif
 p.xz+=aw*y*S*st*.85;p.y-=y*S*st*st*.26;}
   // wind: a shiver always, and fronts of gust that lay it over and show its pale side
-  vec2 g=gust(o.xz);float gwl=length(g);p.xz+=(g*.62+vec2(sin(t*2.3+o.x*.9+id*6.),cos(t*1.9+o.z*.8+id*9.))*(.03+.10*gwl))*y*y*S;p.y-=min(1.2,gwl*gwl)*.16*y*S;
+  vec2 g=gust(o.xz);float gwl=length(g);p.xz+=(g*.62+vec2(sin(t*.95+o.x*.9+id*6.),cos(t*.8+o.z*.8+id*9.))*(.012+.07*gwl))*y*y*S;p.y-=min(1.2,gwl*gwl)*.16*y*S;
 #ifndef BIG
   {vec2 fb=fld(o.xz).xy;p.xz+=fb*y*S*1.05;p.y-=dot(fb,fb)*.55*y*S;}
 #endif
   for(int i=0;i<2;i++){vec3 e=p-hp[i];float l=length(e)+.001;p+=e/l*exp(-l*l*6.)*.25*y;}{vec2 e=p.xz-cameraPosition.xz;float l=length(e)+.001;p.xz+=e/l*smoothstep(.45,.1,l)*.15*y;}
   k=cell(ty,vec2(position.x+.5,y*.99));gy=y;
   vec3 v=normalize(p-cameraPosition);float sh=shd1(o+N0*.35),nl=max(dot(N0,sunD),0.)*.8+.2,th=pow(max(dot(v,sunD),0.),3.);float va=vn(o.xz*.33),vb=vn(o.xz*.09+40.);
-  vec3 tn=mix(vec3(.62,1.12,.46),vec3(.46,1.05,.80),smoothstep(.40,.75,vb));tn=mix(tn,vec3(1.20,1.12,.42),smoothstep(.66,.95,va)*.5);
-  vec3 mm=mt(o,N0),am=amb(N0);float ex=dot(cSun,vec3(.3,.6,.1))*nl;lt=(cSun*nl*sh*(.62+.40*gwl)/(1.+ex*.16)+am*1.25+mm+night*vec3(.20,.42,.62)*.75)*tn*2.5;tr=cSun*th*(.3+.7*sh)*vec3(.95,1.35,.35)*1.25;
+  vec3 tn=mix(vec3(.74,1.0,.52),vec3(.62,.96,.66),smoothstep(.40,.75,vb));tn=mix(tn,vec3(1.24,1.04,.58),smoothstep(.45,.9,va)*.7);
+  vec3 mm=mt(o,N0),am=amb(N0);float ex=dot(cSun,vec3(.3,.6,.1))*nl;lt=(cSun*nl*sh*(.62+.40*gwl)/(1.+ex*.16)+am*1.25+mm+night*vec3(.20,.42,.62)*.75)*tn*2.05;tr=cSun*th*(.3+.7*sh)*vec3(1.0,1.2,.5)*.9;
   vec3 T3=dr.rgb;if(fract(id*29.)<.16&&tm>.5)T3=vec3(.74,.68,.70);pc=vec4(T3,tm);
-  float gg=.05+1.25*max(night,wake(o)),pu=.72+.28*sin(t*1.3+o.x*.5+o.z*.7+id*5.);float to=d<12.?touched(p):0.;gw=mix(T3,dr.rgb,.5)*gg*pu+to*mix(vec3(.10,1.,.8),T3,.5)*1.4;
+  float gg=.05+1.25*max(night,wake(o)),pu=.72+.28*sin(t*.35+o.x*.5+o.z*.7+id*5.);float to=d<12.?touched(p):0.;gw=mix(T3,dr.rgb,.5)*gg*pu+to*mix(vec3(.10,1.,.8),T3,.5)*1.4;
   vec3 W=p-cameraPosition;float l=length(W),lw=exp(-max(0.,p.y+120.)*.020);ff=clamp(1.-exp(-l*den*(.00085+.0048*lw)),0.,.95);fo=air(normalize(W*vec3(1.,.75,1.)));gl_Position=vis<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `uniform sampler2D sp;varying vec2 k;varying vec3 lt,tr,gw,fo;varying vec4 pc;varying float ff,gy;void main(){vec4 s=texture2D(sp,k);vec2 q=fwidth(k)*vec2(4096.,2048.);float a=s.a*(1.+.26*max(0.,log2(max(max(q.x,q.y),1.))));if(a<.36)discard;vec3 al=s.rgb*s.rgb;float pm=smoothstep(.02,.14,max(s.r-s.g*1.06,s.b-s.g)),lu=dot(s.rgb,vec3(.38,.28,.34));vec3 pt=pc.rgb*(lu*lu*2.7+.04)+vec3(.25)*smoothstep(.72,1.,lu);al=mix(al,mix(al*2.4,pt,pc.a),pm);
    float oc=mix(.30,1.,smoothstep(0.,.55,gy));vec3 r=al*(lt*oc+tr*mix(1.,.45,pm)*gy);r+=gw*pm*(.25+lu*1.1)*.55+gw*s.g*s.g*(1.-pm)*.30*gy*gy;gl_FragColor=vec4(fin(mix(r,fo,ff)),clamp((a-.36)/max(fwidth(a),.08)+.5,0.,1.));}`,{side:T.DoubleSide,alphaToCoverage:true,u:{sp:spr,nb:{value:big}},...(big?{defines:{BIG:1}}:{})}),m=new T.Mesh(g,mat(0)),bm=mat(25),gm=mat(7);m.frustumCulled=false;scene.add(m);F.mesh=m;

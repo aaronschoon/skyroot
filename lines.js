@@ -1,6 +1,14 @@
 // What the people of the Skyroot say. ask: [your reply, where it goes, whose trust it wins (or loses)]
-export const NAMES={sorrel:'Sorrel',isaure:'Isaure',mirel:'Mirel',bryn:'Bryn',oswin:'Oswin',tansy:'Tansy',rhosyn:'Rhosyn',elowen:'Elowen',corra:'Corra',tam:'Old Tam',ysra:'Ysra',nerys:'Nerys',vess:'Vess',kaith:'Kaith',ulla:'Ulla'};
+export const NAMES={sorrel:'Sorrel',isaure:'Isaure',mirel:'Mirel',bryn:'Bryn',oswin:'Oswin',tansy:'Tansy',rhosyn:'Rhosyn',elowen:'Elowen',corra:'Corra',tam:'Old Tam',ysra:'Ysra',nerys:'Nerys',vess:'Vess',kaith:'Kaith',ulla:'Ulla',seren:'Warden Seren',bram:'Bram the Far-Walker',queen:'Veshka, the Hollow Queen'};
 export const SAY={
+// the opening, in the dark beneath the Root
+qz1:{w:'queen',t:"Hush. Listen. Up there, tonight, they are dancing.",m:.1,gap:1.0},
+qz2:{w:'queen',t:"Islands in the sky. Music, and silk, and starlight. And not one of them remembers who held it all up.",m:.1,act:'open',gap:.9},
+qz3:{w:'queen',t:"I was their gardener. I fed that tree from my own two hands. And when I asked to be loved for it, they sealed the gate above me, and called the dark my grave.",m:.0,b:-.5,act:'heart',gap:1.0},
+qz4:{w:'queen',t:"So I planted something of my own. Here, in the root of everything. It drinks their light, drop by drop by drop. Beautiful, isn't it?",m:.9,act:'open',w_:.6,gap:1.0},
+qz5:{w:'queen',t:"And when the last light goes out, every island falls. They will come down to me at last. And they will land on their knees.",m:.6,b:-.4,w_:1,act:'palms',gap:1.1},
+qz6:{w:'queen',t:"Ah. And there you are. Two bloods, in one little climber. I felt you wake.",m:.8,b:.5,w_:.5,act:'chin',gap:.8},
+qz7:{w:'queen',t:"Climb, darling. Climb as high as you like. It only makes for a longer fall.",m:1,w_:1,act:'offer',gap:1.6},
 // the ledge
 sa1:{w:'sorrel',t:"There you are. I was starting to think you'd sleep through the end of the world.",act:'hip',m:.8,ask:[["Who are you?",'sa2'],["The end of what?",'sa3']]},
 sa2:{w:'sorrel',t:"Sorrel Vane. Fastest hands on the Skyroot. And you, gorgeous, are lying about on my ledge.",m:1,to:'sa4'},
@@ -69,7 +77,8 @@ ca1:{w:'corra',t:"I've fallen off the Needle four times. The blossoms caught me 
 ca2:{w:'corra',t:"Look at your hands, never your feet. And swing like you mean it. The mountain can tell when you're being polite.",act:'point',m:.5},
 ca3:{w:'corra',t:"The view. And there's a certain sort of person you only meet halfway up a cliff. Hello.",act:'hip',m:1},
 ga1:{w:'tam',t:"Good morning, good morning. Or is it evening? The light's been muddling me for a year now.",m:.5,ask:[["It's getting darker, isn't it?",'ga2'],["Lovely either way.",'ga3']]},
-ga2:{w:'tam',t:"Hush, now. We don't say so in front of the children. But yes. I count the beacons, and I run out sooner every night.",b:.6},
+ga2:{w:'tam',t:"Hush, now. We don't say so in front of the children. But yes. I count the beacons, and I run out sooner every night.",b:.6,to:'ga4'},
+ga4:{w:'tam',t:"We cover the mirrors when a lamp goes out. They say she was so fair that the glass kept a little of her. And sometimes it looks back.",b:.6,m:0,act:'chin'},
 ga3:{w:'tam',t:"Quite right. Seventy years I've watched it, and it has not been dull once.",m:.9},
 ya1:{w:'ysra',t:"You walked straight through my painting. It's all right. You've improved it.",act:'chin',m:.7,ask:[["What are you painting?",'ya2'],["Paint me instead.",'ya3']]},
 ya2:{w:'ysra',t:"The falls. There's a face behind the water, if you wait. I've painted her nine times. Nobody believes me.",act:'point',b:.4},
@@ -87,6 +96,20 @@ ka3:{w:'kaith',t:"With a feather in it? Careful. Where I come from, that's pract
 ua1:{w:'ulla',t:"A woman with a basket gave me a blue fruit, and now your clouds are very, very funny.",m:1,ask:[["Ah. Tansy.",'ua2'],["Sit down a moment.",'ua3']]},
 ua2:{w:'ulla',t:"Tansy! Yes. She asked me to dance. I said I only know sad ones. She said, slowly, then.",m:1,act:'open'},
 ua3:{w:'ulla',t:"You're kind. My mother used to say the kind ones were all up here. She'd have liked to be right.",b:.5,m:.6,act:'chin'},
+// what everyone is afraid of
+wa1:{w:'seren',t:"Keep your voice down when you say her name. Better still, don't say it.",b:-.4,m:.1,act:'chin',ask:[["Whose name?",'wa2'],["Veshka.",'wa3']]},
+wa2:{w:'seren',t:"The Hollow Queen. Veshka. She lives on the ground, beneath the Root, where nothing should live at all. The light is not dying, climber. It is being drunk.",b:-.5,act:'heart',to:'wa4'},
+wa3:{w:'seren',t:"Hush! There. Did you see the lamps dip? They always do. Somebody down there is listening.",b:.6,m:.1,act:'open',to:'wa4'},
+wa4:{w:'seren',t:"There is a growth on the foot of the Mother Tree, black as a closed eye. Cut it away and her sorcery dies with it. Everyone knows that. And nobody has ever come back up.",b:-.3,ask:[["Then I'll be the first.",'wa5','seren'],["Why has nobody stopped her?",'wa6'],["What does she look like?",'wa7']]},
+wa7:{w:'seren',t:"Beautiful. That's the cruel part. You look, and you forget to be afraid, and then she has you. My brother looked. He stands guard at her gate now, and he doesn't know my name.",b:.5,m:0,act:'heart',ask:[["Then I won't look.",'wa8'],["I'll bring him home.",'wa5','seren']]},
+wa8:{w:'seren',t:"Everyone says that. Watch her hands, climber. The face is only the lure. The hands are what she does to you.",b:-.5,m:0,act:'point'},
+wa5:{w:'seren',t:"Gods, I believe you mean it. Come back alive and I'll buy you a drink. Come back a hero and you may buy me two.",m:1,b:.4,act:'hip'},
+wa6:{w:'seren',t:"Because we made her. Ask Oswin what his grandfather signed. Then watch his hands shake.",b:-.5,m:.1,act:'both'},
+bb1:{w:'bram',t:"Nine winters I walked the rim of these islands, and I have looked over the edge just once.",act:'palms',ask:[["What did you see?",'bb2'],["Once was enough?",'bb3']]},
+bb2:{w:'bram',t:"Red light, moving along the roots like blood in an arm. And a woman with black wings, standing quite still. Looking straight up at me. Smiling.",b:.5,m:0,to:'bb4'},
+bb4:{w:'bram',t:"Loveliest face I ever saw. I've told nobody that. And I still can't say what frightened me more: her, or how badly I wanted to climb down.",b:.6,m:0,act:'heart'},
+bb3:{w:'bram',t:"Once was plenty. She waved.",b:.5,m:.1},
+ta9:{w:'corra',t:"Another lamp went dark in the night. My little one asked me if the Queen had eaten it. I said no. I was lying.",b:.5,m:0,act:'heart'},
 // if you walk off in the middle
 qa1:{w:'sorrel',t:"Rude! I was talking."},qb1:{w:'isaure',t:"Walking away. How very mysterious."},qc1:{w:'bryn',t:"Right. Good talk."},qd1:{w:'mirel',t:"And they say we're the cold ones."},qe1:{w:'oswin',t:"Yes. Well. Mind the edge."}};
 export const BYE={sorrel:'qa1',isaure:'qb1',bryn:'qc1',mirel:'qd1',oswin:'qe1'};
@@ -98,11 +121,13 @@ export const SCENES=[[0,'sorrel','sa1',.55,1.9,'hip'],[1,'sorrel','sb1',.7,1.6,'
 export const VILLAGE=[
  {n:'tansy',first:'ta1',with:'elowen',at:[-1.25,7],pose:'hip',look:{base:'bryn',hair:[.62,.20,.07],skin:[1.0,.86,.78],cloth:[1.9,.95,.50],wide:1.06,face:1.07,chin:-.4,tall:.96}},
  {n:'elowen',first:'ea1',pose:'ease',look:{base:'isaure',hair:[.30,.13,.07],skin:[.60,.44,.36],cloth:[.45,.85,.80],face:1.05,tall:.98}},
- {n:'rhosyn',first:'ra1',with:'tam',at:[1.15,8],pose:'ease',look:{base:'sorrel',hair:[.05,.045,.06],skin:[.46,.36,.33],dye:.82,cloth:[.52,.34,.85],face:.95,chin:.3,tall:1.02}},
+ {n:'rhosyn',first:'ra1',with:'tam',at:[1.15,8],pose:'ease',look:{base:'sorrel',hair:[.05,.045,.06],skin:[.46,.36,.33],dye:.58,cloth:[.52,.34,.85],face:.95,chin:.3,tall:1.02}},
  {n:'tam',first:'ga1',pose:'ease',look:{base:'oswin',skin:[.62,.50,.44],cloth:[.42,.62,.95],wide:1.05,tall:.94}},
  {n:'corra',first:'ca1',with:'nerys',at:[.35,11],pose:'both',look:{base:'bryn',hair:[.045,.035,.035],skin:[.40,.30,.26],cloth:[.95,.42,.36],wide:1.03,face:.96,tall:1.05}},
- {n:'nerys',first:'na1',pose:'hip',look:{base:'sorrel',hair:[.70,.17,.05],skin:[1.15,1.08,1.05],dye:.82,cloth:[.95,.40,.30],face:1.06,chin:-.5,tall:.95}},
+ {n:'nerys',first:'na1',pose:'hip',look:{base:'sorrel',hair:[.70,.17,.05],skin:[1.15,1.08,1.05],dye:.58,cloth:[.95,.40,.30],face:1.06,chin:-.5,tall:.95}},
  {n:'ysra',first:'ya1',at:[-.55,12],pose:'chin',look:{base:'isaure',hair:[.72,.72,.80],skin:[.95,.90,.90],cloth:[.95,.50,.58],face:.95,chin:.3,tall:1.03}},
+ {n:'seren',first:'wa1',at:[.75,6.2],pose:'ease',look:{base:'dawn',tall:1.03}},
+ {n:'bram',first:'bb1',at:[-1.75,9.5],pose:'ease',look:{base:'villager',tall:.97}},
  {n:'vess',first:'va1',with:'kaith',at:[2.1,7],up:1,pose:'ease',look:{base:'mirel',skin:[.55,1.25,1.15],hair:[.55,.75,.85],cloth:[1.6,2.9,2.9],mark:[.2,1.,.85],face:1.07,chin:-.4,tall:.95}},
  {n:'kaith',first:'ka1',up:1,pose:'ease',look:{base:'mirel',skin:[1.25,1.25,1.05],hair:[.10,.08,.12],cloth:[3.6,1.7,1.9],mark:[1.,.35,.3],face:.94,tall:1.04}},
  {n:'ulla',first:'ua1',at:[-2.1,8],up:1,pose:'ease',look:{base:'mirel',skin:[.80,.92,1.22],hair:[.80,.45,.55],cloth:[2.6,2.5,1.7],mark:[1.,.8,.4],face:1.03,wide:1.05,tall:.99}}];

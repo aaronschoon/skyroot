@@ -2,6 +2,21 @@
 // Gives three pictures: colour; which way the full-detail sculpt faces at each dot; and rough / metal / what it is (0 cloth, .5 hair, 1 skin)
 import * as T from 'three';
 const PAINT={
+ruin:`rm.x=max(rm.x,.4);`,statue:`rm=vec2(.7,0.);c=vec3(.42,.40,.36);`,
+priest:`rm.x=max(rm.x,.35);c*=.82;float lu=dot(c,vec3(.33));if(rm.y>.4)c*=vec3(1.05,.92,.80);`,
+dawn:`float lu=dot(c,vec3(.33)),sg=(c.r-c.g)/max(c.r,.05),pale=smoothstep(.36,.48,lu)*smoothstep(.22,.12,(c.r-c.b)/max(c.r,.05));float fc=step(length(vec2((q.x+.047)*1.1,(q.y-1.612)*.80)),.056)*step(.02,q.z);float ha=pale*max(step(1.42,q.y)*step(length(vec2(q.x+.05,q.z)),.17),max(step(.16,q.x)*step(.55,q.y)*step(q.y,1.36)*step(q.z,.08),step(q.z,-.09)*step(.55,q.y)));float sk=max(fc*(1.-ha*(1.-smoothstep(.02,.05,sg))),step(1.44,q.y)*step(length(vec2(q.x+.05,q.z-.02)),.09)*smoothstep(.05,.09,sg)*step(.4,lu));K.b=max(sk,ha*.5*(1.-sk));rm.x=max(rm.x,.34);`,
+villager:`float lu=dot(c,vec3(.33)),sg=(c.r-c.g)/max(c.r,.05);float hd=step(1.33,q.y)*step(length(vec2(q.x+.01,q.z-.03)),.16);float ha=hd*step(abs(c.r-c.b),.10+.1*step(lu,.3))*(1.-step(length(vec2((q.x+.02)*1.1,(q.y-1.60)*.8)),.045)*step(.05,q.z));float sk=hd*(1.-ha)*smoothstep(.10,.18,sg)*step(.22,lu);if(q.y<.86&&q.y>.66&&q.z>.15&&lu>.3)sk=1.;K.b=max(sk,ha*.5);rm=vec2(max(rm.x,.5),0.);`,
+queen:`float lu=dot(c,vec3(.33)),sg=(c.r-c.g)/max(c.r,.05),ax=abs(q.x);bool wg=(ax>.33&&(q.z<-.06||ax>.42))||(q.y>1.42&&q.z<-.095&&ax>.17)||(ax>.20&&q.z<-.13);bool top=q.y>1.838||(ax>.125&&q.y>1.66);
+ float sk=(wg||top)?0.:smoothstep(.34,.48,lu)*smoothstep(.03,.08,sg)*step(.84,q.y);
+ float ha=(wg||top)?0.:(1.-sk)*smoothstep(.17,.11,lu)*smoothstep(.45,.3,sg)*max(step(1.60,q.y)*step(ax,.17),max(step(q.z,-.02)*step(1.30,q.y)*step(ax,.18),step(1.44,q.y)*step(.045,ax)*step(ax,.15)*step(.02,q.z)*step(lu,.10)));
+ // raven hair
+ c=mix(c,vec3(.075,.066,.085)*(.55+4.*lu),ha);
+ if(wg){c=mix(vec3(lu),c,1.9)*vec3(1.25,1.,1.02);rm=vec2(clamp(rm.x,.42,.75),0.);}
+ else if(top){rm=q.z>.0&&ax<.125?vec2(.30,.85):vec2(.46,.1);if(ax<.125&&q.z>.0)c=vec3(.16,.155,.17)+c*.9;else c*=1.25;}
+ else if(sk<.5&&ha<.5){if(sg>.3)c=mix(vec3(lu),c,1.35)*1.28;else c=q.y<1.19?vec3(lu)*vec3(.80,.77,.83):c*1.1;rm=vec2(q.y<.875?.27:(q.y<1.20?.34:clamp(rm.x,.34,.7)),q.y<1.2?0.:rm.y*.5);}
+ // porcelain, with a little blood in it
+ if(sk>.02){float l0=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(.46,.28,.24),vec3(.90,.75,.69),smoothstep(.25,.80,l0)),sk*.7);rm=mix(rm,vec2(.46,0.),sk);}
+ K.b=max(sk,ha*.5*(1.-sk));if(ha>.5)rm=vec2(.36,0.);`,
 sorrel:`float sg=(c.r-c.g)/max(c.r,.05);float hd=step(1.02,q.y);float fc=step(length(vec2(q.x*1.05,(q.y-1.575)*.8)),.066)*step(.05,q.z);float f2=step(length(vec2(q.x*1.12,(q.y-1.572)*.80)),.060)*step(.06,q.z);K.b=max(smoothstep(.13,.19,sg),max(f2,fc*smoothstep(.09,.15,sg)))*max(step(1.10,q.y),step(q.y,.89)*step(.24,abs(q.x)));float ha=(1.-K.b)*smoothstep(.10,.16,(c.r-c.b)/max(c.r,.05))*step(c.g*.99,c.r)*hd*max(step(1.46,q.y)*step(length(q.xz),.19),step(q.z,-.03)*step(abs(q.x),.17)+step(q.x,-.07)*step(-.2,q.x)*step(.0,q.z)*step(1.1,q.y));K.b=max(K.b,ha*.5);rm=vec2(mix(.72,.5,K.b),0.);if(c.r>.45&&c.r-c.b>.25&&K.b<.2)rm=vec2(.35,1.);`,
 isaure:`float sg=(c.r-c.b)/max(c.r,.05),fc=step(length(vec2((q.x+.025)*1.05,(q.y-1.635)*.66)),.068)*step(.03,q.z);float ha=smoothstep(.16,.24,sg)*step(1.22,q.y)*max(step(1.46,q.y)*step(q.x,.14),step(q.x,-.05)*step(1.2,q.y)*step(.0,q.z))*(1.-step((c.r-c.g)/max(c.r,.05),.0));K.b=fc*(1.-ha*step(.058,length(vec2((q.x+.025)*.95,(q.y-1.625)*.55))));K.b=max(K.b,ha*.5*(1.-K.b));rm.x=max(rm.x,.4);if(c.r-c.b>.20&&K.b<.1&&c.r>.42)rm=vec2(.33,.9);`,
 mirel:`float lu=dot(c,vec3(.33)),pu=c.b-c.g;float ha=smoothstep(.36,.46,lu)*step(1.02,q.y)*step(length(q.xz-vec2(0.,-.03)),.27)*step(pu,.10);float sk=smoothstep(.02,.05,pu)*step(1.49,q.y)*step(length(q.xz),.2)*(1.-ha);K.b=max(sk,ha*.5);

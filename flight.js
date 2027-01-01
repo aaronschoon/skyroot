@@ -1,9 +1,9 @@
 // Flying Veyra: how she meets you, how the reins work, and the country she takes you through.
 import * as T from 'three';
-import {U,M,Geo,lifeMat} from './gfx.js?v=7';
-import {buildDragon} from './dragon.js?v=7';
-import {buildGarden,LAKE} from './garden.js?v=7';
-import {buildWild} from './wild.js?v=7';
+import {U,M,Geo,lifeMat} from './gfx.js?v=8';
+import {buildDragon} from './dragon.js?v=8';
+import {buildGarden,LAKE} from './garden.js?v=8';
+import {buildWild} from './wild.js?v=8';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,wrap=a=>a-Math.round(a/6.2831853)*6.2831853,UP=V(0,1,0),SAD=V(0,.95,-1.30),EYE=1.06;
 let s0=313;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildFlight({scene,body,world,snd,lev,toast,veil,pulse,rig,xr,CP}){

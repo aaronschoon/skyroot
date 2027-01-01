@@ -11,6 +11,11 @@ Credits
   - Mirel: "Dark Elf Spellblade in Obsidian Armor" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/02a8d62e2a1b465581a8c715131a38ea
   - Bryn: "High Elf Archer with Recurve Longbow" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/39e9bcca7106454cb4eab3255c29fd06
   - Oswin: "Elf Mage" by noobozkurt, CC0, https://sketchfab.com/3d-models/f5def0142f1d4a0aa790f2f91cc7a267
+  - Veshka, the Hollow Queen: made with Meshy (https://www.meshy.ai) from our own description, CC BY 4.0; face, hair and lace redrawn, joints and wings added
+  - Warden Seren: "AELTHORYS // The Ivory Dawnwarden" by 6 (Atahan3D), CC BY 4.0, https://sketchfab.com/3d-models/13e92a3b1c324ee58066441b2c69372c
+  - The queen's guards: "Corrupted Fallen Priest - Dark Fantasy" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/1ab734d8c4464ae49d5b5091f3ea2afc
+  - Bram the Far-Walker: "Fantasy Villager" by Galaxy Abundant, CC BY 4.0, https://sketchfab.com/3d-models/1154cacb04ef4057ba379138532bcb51
+- The ruin below: "Collapsed Gothic Chapel Ruin" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/993a5bada2bd4f34846051f497eb38b3 (simplified, darkened)
   - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 - Narrator: Kokoro text to speech (Apache 2.0)
 - World, creatures, plants, sound and music: made for this game

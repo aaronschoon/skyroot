@@ -3,6 +3,13 @@ import sys,json,os,numpy as np
 IN,OUT=sys.argv[1:3];ONLY=sys.argv[3:]
 # joints were read off measuring sheets; 'at' is what the straightening step took away
 W=dict(
+dawn=dict(at=(0,.25),hip=[-.08,1.0,.25],sp1=[-.09,1.1,.25],sp2=[-.09,1.2,.25],chest=[-.08,1.33,.25],neck=[-.055,1.485,.24],head=[-.05,1.56,.25],shoL=[.14,1.40,.32],elbL=[.21,1.18,.32],wriL=[.25,.96,.39],endL=[.24,.82,.40],shoR=[-.26,1.40,.17],elbR=[-.23,1.19,.08],wriR=[-.33,.97,.09],endR=[-.344,.83,.10],eyes=[[-.074,1.634],[-.018,1.634]],lid=.0062,mouth=[-.047,1.580,.0165],abs=1,fill=1),
+priest=dict(at=(0,.03),hip=[0,1.02,.03],sp1=[0,1.14,.04],sp2=[0,1.26,.04],chest=[0,1.42,.02],neck=[0,1.59,.02],head=[0,1.68,.05],shoL=[.22,1.47,.0],elbL=[.27,1.20,.0],wriL=[.325,.96,.06],endL=[.30,.80,.08],shoR=[-.22,1.47,.0],elbR=[-.27,1.20,.0],wriR=[-.325,.96,.06],endR=[-.30,.80,.08],
+ thiL=[.10,.93,.02],kneL=[.19,.48,.02],ankL=[.20,.10,.0],toeL=[.24,.03,.17],thiR=[-.10,.93,.02],kneR=[-.18,.48,.02],ankR=[-.20,.10,.0],toeR=[-.23,.03,.17],eyes=[[-.033,1.79],[.033,1.79]],lid=.006,mouth=[0,1.70,.02]),
+villager=dict(at=(.03,-.03),hip=[.03,.90,-.04],sp1=[.04,1.0,-.04],sp2=[.05,1.1,-.05],chest=[.05,1.24,-.06],neck=[.03,1.42,-.03],head=[.02,1.49,.0],shoL=[.23,1.30,-.06],elbL=[.28,1.01,.07],wriL=[.19,.82,.22],endL=[.17,.73,.23],shoR=[-.13,1.33,-.07],elbR=[-.22,1.04,-.07],wriR=[-.28,1.12,-.02],endR=[-.34,1.12,.0],
+ thiL=[.12,.82,-.03],kneL=[.17,.42,.05],ankL=[.18,.11,.03],toeL=[.18,.03,.2],thiR=[-.07,.82,-.05],kneR=[-.12,.42,-.11],ankR=[-.05,.11,-.15],toeR=[-.2,.03,-.05],eyes=[[-.054,1.579],[.012,1.579]],lid=.0062,mouth=[-.014,1.504,.028],abs=1,propR=[[-.33,1.44,0],[-.31,.02,0]]),
+queen=dict(at=(0,.08),hip=[0,1.137,.105],sp1=[0,1.232,.11],sp2=[0,1.327,.115],chest=[0,1.44,.12],neck=[0,1.611,.10],head=[0,1.682,.105],shoL=[0.17, 1.573, 0.085],shoR=[-0.17, 1.573, 0.085],elbL=[0.237, 1.327, 0.095],elbR=[-0.237, 1.327, 0.095],wriL=[0.327, 1.08, 0.145],wriR=[-0.327, 1.08, 0.145],endL=[0.345, 0.93, 0.16],endR=[-0.345, 0.93, 0.16],thiL=[0.104, 1.07, 0.08],thiR=[-0.104, 1.07, 0.08],kneL=[0.123, 0.645, 0.065],kneR=[-0.123, 0.645, 0.065],ankL=[0.128, 0.235, 0.055],ankR=[-0.128, 0.235, 0.055],toeL=[0.128, 0.035, 0.155],toeR=[-0.128, 0.035, 0.155],eyes=[[-.0315,1.7705],[.0315,1.7705]],lid=.006,mouth=[0,1.7135,.020],
+ wing=[[.10,1.545,-.03],[.31,1.535,-.06],[.34,1.87,.04],[.70,1.47,-.12],[.72,1.14,-.13],[.55,.55,-.09]]),
 sorrel=dict(at=(0,.02),hip=[0,1.0,.04],sp1=[0,1.1,.05],sp2=[0,1.2,.06],chest=[0,1.33,.05],neck=[0,1.46,.01],head=[0,1.53,.04],shoL=[.15,1.4,-.02],elbL=[.235,1.12,-.02],wriL=[.325,.88,.02],endL=[.32,.75,.05],shoR=[-.155,1.4,-.02],elbR=[-.235,1.12,-.02],wriR=[-.325,.88,.02],endR=[-.31,.75,.05],
  thiL=[.1,.93,.04],kneL=[.15,.5,.03],ankL=[.2,.1,-.01],toeL=[.21,.03,.14],thiR=[-.1,.93,.04],kneR=[-.16,.5,.03],ankR=[-.21,.1,-.01],toeR=[-.23,.03,.14],eyes=[[-.036,1.601],[.037,1.601]],lid=.008,mouth=[0,1.5315,.027]),
 isaure=dict(at=(.17,.19),hip=[.18,1.0,.2],sp1=[.175,1.1,.2],sp2=[.175,1.2,.2],chest=[.18,1.33,.19],neck=[.16,1.48,.17],head=[.145,1.56,.17],shoR=[0,1.4,.15],elbR=[-.02,1.12,.2],wriR=[.03,.92,.38],endR=[.07,.8,.4],shoL=[.33,1.4,.12],elbL=[.40,1.12,.1],wriL=[.385,.92,.2],endL=[.38,.78,.22],eyes=[[-.061,1.656],[.009,1.656]],lid=.0075,mouth=[-.0245,1.588,.026],abs=1,fill=1),
@@ -11,7 +18,7 @@ mirel=dict(at=(.06,-.14),hip=[.05,1.0,-.13],sp1=[.055,1.1,-.1],sp2=[.06,1.2,-.1]
 bryn=dict(at=(0,-.04),hip=[0,.97,-.04],sp1=[-.005,1.08,-.02],sp2=[-.005,1.2,-.02],chest=[-.005,1.32,-.03],neck=[-.01,1.45,-.05],head=[-.01,1.535,-.03],shoL=[.165,1.385,-.06],elbL=[.225,1.12,-.06],wriL=[.255,.90,.02],endL=[.25,.78,.05],shoR=[-.175,1.385,-.06],elbR=[-.235,1.12,-.06],wriR=[-.265,.90,.02],endR=[-.235,.76,-.05],
  thiL=[.095,.92,-.05],kneL=[.115,.54,-.05],ankL=[.15,.11,-.1],toeL=[.17,.02,.02],thiR=[-.085,.92,-.03],kneR=[-.06,.54,.1],ankR=[-.04,.11,.05],toeR=[-.08,.02,.18],eyes=[[-.0435,1.6065],[.019,1.607]],lid=.0065,mouth=[-.0145,1.541,.024],abs=1),
 oswin=dict(at=(-.09,.14),hip=[-.1,1.02,.15],sp1=[-.1,1.1,.15],sp2=[-.1,1.2,.15],chest=[-.1,1.33,.14],neck=[-.08,1.47,.14],head=[-.06,1.55,.17],shoL=[.13,1.38,.12],elbL=[.23,1.2,.25],wriL=[.31,1.22,.47],endL=[.39,1.27,.53],shoR=[-.3,1.36,.12],elbR=[-.40,1.19,.2],wriR=[-.51,1.2,.23],endR=[-.57,1.21,.25],eyes=[[-.004,1.628],[.0645,1.628]],lid=.007,mouth=[.036,1.561,.021],abs=1,fill=1,propR=[[-.585,1.8,.24],[-.44,.05,.3]],propL=[[.28,1.33,.5],[.52,1.42,.6]]))
-CHAIN=[('base',None),('hip','base'),('sp1','hip'),('sp2','sp1'),('chest','sp2'),('neck','chest'),('head','neck')]+[q for s in'LR' for q in[('cla'+s,'chest'),('sho'+s,'cla'+s),('elb'+s,'sho'+s),('wri'+s,'elb'+s)]]+[q for s in'LR' for q in[('thi'+s,'hip'),('kne'+s,'thi'+s),('ank'+s,'kne'+s)]]
+CHAIN=[('base',None),('hip','base'),('sp1','hip'),('sp2','sp1'),('chest','sp2'),('neck','chest'),('head','neck')]+[q for s in'LR' for q in[('cla'+s,'chest'),('sho'+s,'cla'+s),('elb'+s,'sho'+s),('wri'+s,'elb'+s)]]+[q for s in'LR' for q in[('thi'+s,'hip'),('kne'+s,'thi'+s),('ank'+s,'kne'+s)]]+[('winL','chest'),('winR','chest')]
 C=.014
 def cells(P,lo,n):return np.ravel_multi_index(np.clip(((P-lo)/C).astype(int),0,np.array(n)-1).T,n)
 def line(a,b,w=0):
@@ -51,14 +58,18 @@ def build(n):
                 q=d[k+s];c=((q-lo)/C).astype(int);r=[]
                 for dx in(-1,0,1):
                     z=np.where(full[c[0]+dx,c[1]])[0];z=z[abs(z-c[2])*C<.085];r+=list(z)
-                if r and not(n=='isaure'):d[k+s]=np.array([q[0],q[1],lo[2]+(np.mean(r)+.5)*C])
+                if r and n not in('isaure','dawn','villager'):d[k+s]=np.array([q[0],q[1],lo[2]+(np.mean(r)+.5)*C])
         d['cla'+s]=d['chest']*.55+d['sho'+s]*.45+[0,.05,0]
+    if 'wing' in d:
+        for s,k in(('L',1),('R',-1)):d['path'+s]=[np.array(q)*[k,1,1]-at for q in d['wing']];d['win'+s]=d['path'+s][0]
     d['base']=np.array([0,0,0.]);B=[b for b,_ in CHAIN if b in d or b=='base'];par={b:p for b,p in CHAIN}
     src={'hip':line(d['hip']-[0,.05 if legs else .12,0],d['sp1'],.085),'sp1':line(d['sp1'],d['sp2'],.07),'sp2':line(d['sp2'],d['chest'],.07),'chest':line(d['chest'],d['neck']-[0,.05,0],.075),'neck':line(d['neck'],d['head'],.02),'head':line(d['head']+[0,.02,0],d['head']+[0,.16,0],.05)}
     for s in'LR':
         src['cla'+s]=line(d['cla'+s],d['sho'+s]);src['sho'+s]=line(d['sho'+s],d['elb'+s]);src['elb'+s]=line(d['elb'+s],d['wri'+s]);src['wri'+s]=line(d['wri'+s]*.8+d['end'+s]*.2,d['end'+s])
         if 'prop'+s in d:src['wri'+s]=np.vstack([src['wri'+s],line(*d['prop'+s])])
         if legs:src['thi'+s]=line(d['thi'+s]*.85+d['kne'+s]*.15,d['kne'+s]);src['kne'+s]=line(d['kne'+s],d['ank'+s]);src['ank'+s]=line(d['ank'+s],d['toe'+s])
+    if 'wing' in d:
+        for s in'LR':src['win'+s]=np.vstack([line(a,b_,.03) for a,b_ in zip(d['path'+s][1:-1],d['path'+s][2:])]+[line(d['path'+s][0]*.5+d['path'+s][1]*.5,d['path'+s][1])])
     if legs:src['base']=np.array([[0,-9,0.]])
     else:
         a=np.linspace(0,6.28,60);src['base']=np.vstack([np.stack([r*np.cos(a),a*0+y,r*np.sin(a)],1) for r in np.arange(.02,.62,.02) for y in(.02,.10,.20)])
@@ -78,7 +89,7 @@ def build(n):
     body_=np.zeros(np_,bool);AB=[j for j,q in enumerate(B) if q[:3] in('sho','elb','wri')]
     if legs:
         # measured: how far out the gap between hip and arm lies at each height
-        GY=[.70,.82,.88,.94,1.0,1.06,1.10,1.14];GX=dict(sorrel=([.25,.245,.238,.226,.205,.188,.166,.14],[.255,.252,.25,.238,.214,.190,.166,.14]),mirel=([.35,.32,.31,.30,.275,.24,.215,.18],[.28,.265,.26,.25,.233,.21,.19,.16]),bryn=([.19,.205,.208,.208,.196,.176,.156,.13],[.19,.206,.208,.206,.192,.174,.154,.13]))[n]
+        GY=[.70,.82,.88,.94,1.0,1.06,1.10,1.14];GX=dict(sorrel=([.25,.245,.238,.226,.205,.188,.166,.14],[.255,.252,.25,.238,.214,.190,.166,.14]),mirel=([.35,.32,.31,.30,.275,.24,.215,.18],[.28,.265,.26,.25,.233,.21,.19,.16]),bryn=([.19,.205,.208,.208,.196,.176,.156,.13],[.19,.206,.208,.206,.192,.174,.154,.13]),priest=([.25,.27,.27,.27,.265,.25,.235,.215],)*2,queen=([.24]*8,)*2,villager=([.08]*8,[.19,.2,.2,.19,.17,.16,.15,.14]))[n]
         x=X[:,0]-d['hip'][0];body_=(X[:,1]<1.14)&np.where(x>0,x<np.interp(X[:,1],GY,GX[0]),-x<np.interp(X[:,1],GY,GX[1]))
     def off(w):
         w=w.copy();q=w[body_];q[:,AB]=0;k=q.sum(1)<1e-6;q[k,B.index('hip')]=1;w[body_]=q/q.sum(1,keepdims=True);return w
@@ -132,7 +143,7 @@ def build(n):
         H['at'][k]=[len(b),str(a.dtype),a.shape[1]];b.extend(a.tobytes())
     four=lambda a:np.concatenate([a,np.zeros((len(a),1),a.dtype)],1)
     nq=four(np.round(NX[I]*127).astype('i1'));nq[:,3]=np.round(np.clip(ao[I],0,1)*127).astype('i1')
-    add('pos',four(np.round(P/2*32767).astype('<i2')));add('nrm',nq);add('ski',i4[I].astype('u1'));add('skw',q[I].astype('u1'));add('uv',np.round(np.clip(U,0,1)*65535).astype('<u2'));add('idx',F.astype('<u4' if v>65535 else '<u2').reshape(-1,1))
+    add('pos',four(np.round(np.where((P>1.93)&(P.max()>1.99),1.93+(P-1.93)*.55,P)/2*32767).astype('<i2')));add('nrm',nq);add('ski',i4[I].astype('u1'));add('skw',q[I].astype('u1'));add('uv',np.round(np.clip(U,0,1)*65535).astype('<u2'));add('idx',F.astype('<u4' if v>65535 else '<u2').reshape(-1,1))
     h=json.dumps(H,separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4);open(f'{OUT}/{n}.bin','wb').write(np.uint32([len(h)]).tobytes()+h+b);print(n,'cells',N,'steps',it,'kB',(len(b)+len(h))//1000,'uv',U.min(),U.max(),{k:[round(float(x),2) for x in d[k]] for k in('elbL','wriL','elbR','wriR')})
     # weight picture check: share of each bone
     print('   ',{q:round(float(w[:,j].mean()),3) for j,q in enumerate(B)})
