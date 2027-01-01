@@ -1,6 +1,6 @@
 // Everything alive: the great ray you ride, the thing under the clouds, lantern drifters, flocks, the blossoms, and your own two hands.
 import * as T from 'three';
-import {U,M,Geo,lifeMat} from './gfx.js?v=8';
+import {U,M,Geo,lifeMat} from './gfx.js?v=9';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 // ---------- the ray: seventeen metres from tip to tip, nose at -z
 export function buildRay(scene){const g=new Geo();const chord=u=>{const a=Math.abs(u);return[-3.3*(1-Math.pow(a,1.35))-.2+1.9*a*a*a,3.0*Math.pow(1-a,1.5)+.25+2.1*a*a]},thick=(u,v)=>{const a=Math.abs(u);return(.95*Math.exp(-a*a*16)+.26*(1-a))*Math.pow(Math.sin(Math.PI*Math.pow(v,.62)),.8)};

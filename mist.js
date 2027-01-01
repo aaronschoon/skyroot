@@ -1,6 +1,6 @@
 // Weather you go through: banks of cloud across the way, and water coming down where you have to cross it.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=8';
+import {U,M} from './gfx.js?v=9';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,UP=V(0,1,0);
 export function buildMist({scene,cam,body,world,snd,pulse,vines,flight}){
  const A={falls:[],clouds:[],k:0,wet:0,through:0,banks:0},_a=V(),_m=new T.Matrix4(),_q=new T.Quaternion(),_s=V();let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();

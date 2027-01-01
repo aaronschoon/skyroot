@@ -1,12 +1,12 @@
 // The ground beneath the Root: ash and black water, the dying foot of the great tree, and the thing that has grown there.
 // The opening scene plays here. So does the end of the queen.
 import * as T from 'three';
-import {U,M,Geo,setZone,again} from './gfx.js?v=8';
-import {sc,sn,layer,shape,scanMat} from './scan.js?v=8';
-import {loadPerson,footShade} from './folk.js?v=8';
-import {SAY,NAMES} from './lines.js?v=8';
+import {U,M,Geo,setZone,again} from './gfx.js?v=9';
+import {sc,sn,layer,shape,scanMat} from './scan.js?v=9';
+import {loadPerson,footShade} from './folk.js?v=9';
+import {SAY,NAMES} from './lines.js?v=9';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-export const AT=V(-222,-330,-20),TUMOR=V(0,7.2,-17);
+export const AT=V(-222,-330,-20),TUMOR=V(0,7.2,-17),THRONE=V(0,0,-7.6);
 let s0=77;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 const hs=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)},nz=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return(hs(i,j)*(1-a)+hs(i+1,j)*a)*(1-b)+(hs(i,j+1)*(1-a)+hs(i+1,j+1)*a)*b},fb=(x,y)=>nz(x,y)*.5+nz(x*2.1+5,y*2.1)*.25+nz(x*4.3,y*4.3+9)*.125+nz(x*8.7,y*8.7)*.06;
 // how high the dead ground lies
@@ -75,6 +75,21 @@ export async function buildBelow(){const g=new T.Group(),Q={g,ready:false,pulse:
  {const n=900,P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=rn();const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));const m=new T.Points(q,new M('uniform float px,pu;varying vec4 c;void main(){float e=step(.55,position.x*7.-floor(position.x*7.));vec3 b=vec3(46.,20.,46.),p=position*b;float s=.4+position.y;p.y+=e>.5?t*(.7+s*1.1):-t*(.22+s*.25);p.x+=sin(t*.5+position.z*40.)*.8;p.z+=cos(t*.43+position.x*40.)*.8;vec3 o=cameraPosition-b*.5;p=mod(p-o,b)+o;float gy=-330.;vec4 v=viewMatrix*vec4(p,1.);float f=smoothstep(23.,14.,length(p-cameraPosition))*smoothstep(.3,1.2,-v.z)*smoothstep(gy-.2,gy+.5,p.y);c=e>.5?vec4(2.2,.5,.10,f*(.55+.45*sin(t*9.+position.z*60.))):vec4(.20,.17,.18,f*.7);gl_Position=projectionMatrix*v;gl_PointSize=clamp(px*(e>.5?.013:.020)*s/-v.z,1.2,14.);}','varying vec4 c;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(pow(min(c.rgb,1.),vec3(.4545)),c.a*smoothstep(1.,.2,r));}',{u,transparent:true,depthWrite:false}));m.frustumCulled=false;m.renderOrder=6;g.add(m)}
  // mist that lies along the ground
  {const n=34,o=new T.InstancedBufferGeometry(),p=new T.PlaneGeometry(1,1);o.index=p.index;o.attributes.position=p.attributes.position;const A=new Float32Array(n*4);for(let i=0;i<n;i++){const a=i*2.4,d=9+i*1.45;A.set([Math.cos(a)*d,.8+rn()*1.6,Math.sin(a)*d-6,9+rn()*12],i*4)}o.setAttribute('a',new T.InstancedBufferAttribute(A,4));o.instanceCount=n;const m=new T.Mesh(o,new M('attribute vec4 a;varying vec2 k;varying vec3 w;varying float id;void main(){k=position.xy;id=fract(a.x*3.1);vec4 c=modelMatrix*vec4(a.x+sin(t*.05+id*9.)*3.,a.y+(a.w*.10),a.z,1.);vec3 f=normalize(vec3(cameraPosition.x-c.x,0.,cameraPosition.z-c.z)),r=vec3(f.z,0.,-f.x);vec3 p=c.xyz+r*position.x*a.w+vec3(0.,1.,0.)*position.y*a.w*.34;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}','varying vec2 k;varying vec3 w;varying float id;void main(){float n=texture2D(cl,k*vec2(.35,.16)+id*7.+t*.004).r*.6+texture2D(cl,k*vec2(.8,.4)+id*3.-t*.006).g*.5;float e=smoothstep(.5,.1,length(k*vec2(1.,1.25)));float d=distance(w,cameraPosition);float a=smoothstep(.30,.85,n)*e*.36*smoothstep(2.,7.,d);vec3 c=cFog*.55+cSky*.35+mt(w,vec3(0.,0.,0.)+normalize(gp-w))*.16;gl_FragColor=vec4(fin(haze(c,w)),a);}',{u,transparent:true,depthWrite:false}));m.frustumCulled=false;m.renderOrder=5;g.add(m)}
+ // her throne: roots that grew up round her and kept the shape. y0 is where her heels rest, seat how high she sits
+ {const y0=Q.y0=ground(THRONE.x,THRONE.z)+.34,st=.56,G_=new Geo(),X=THRONE.x,Z_=THRONE.z;let k=0;const add=(P,n=9,l=3)=>G_.tube(P.map(p=>[X+p[0],y0+p[1],Z_+p[2],p[3]]),n,B(k++*1.7+3,l));
+  // a mound of coiled root to raise it
+  for(let j=0;j<7;j++){const r=.14+j*.245,P=[];for(let i=0;i<=40;i++){const a=i/40*6.28319;P.push([Math.cos(a)*r*1.12*(1+.03*Math.sin(a*3+j)),-.155-(j>4?(j-4)*.10:0)+.02*Math.sin(a*5+j*2),Math.sin(a)*r+.18,.15+.012*Math.sin(a*7+j)])}add(P,10,6)}
+  for(let j=0;j<14;j++){const a=j*.4488+.2,P=[];for(let i=0;i<=14;i++){const q=i/14,d=1.5+1.9*q,x=Math.cos(a+.5*q)*d*1.1,z=.18+Math.sin(a+.5*q)*d;P.push([x,Math.min(-.2-.1*q,0)+(ground(X+x,Z_+z)-y0+.05-(-.25))*ss(0,.8,q),z,.13*(1-q*.85)+.01])}add(P,8,3)}
+  // the seat
+  for(let j=-4;j<=4;j++){const P=[];for(let i=0;i<=14;i++){const q=i/14,z=-.34+.62*q,d=.03*Math.pow(Math.abs(j)/4,2);P.push([j*.078,st-.088+d-.02*Math.sin(q*3.1)-.22*Math.pow(Math.max(0,q-.86)/.14,2),z+.02*Math.sin(j*2),.074+.008*Math.sin(j*5+q*9)])}add(P,8,2)}
+  for(let j=-4;j<=4;j++){const P=[];for(let i=0;i<=12;i++){const q=i/12;P.push([j*.080*(1+.25*q),st-.13-(st-.05)*q,.22+.06*Math.sin(q*4+j)+.05*q,.070+.02*q])}add(P,8,2)}
+  for(const s of[-1,1])for(let j=0;j<4;j++){const P=[];for(let i=0;i<=12;i++){const q=i/12;P.push([s*(.34+.05*Math.sin(q*3+j)+.06*q),st-.06-(st)*q,-.30+j*.16+.04*Math.sin(q*5+j),.070+.02*q])}add(P,8,2)}
+  // the back: a crown of thorns as tall as two of her
+  for(let r=0;r<2;r++)for(let j=-5;j<=5;j++){const a=(j+(r?.5:0))/5,h=(1.95-.95*Math.abs(a)+.18*Math.sin(j*7+r*3))*(r?.82:1),P=[];for(let i=0;i<=22;i++){const q=i/22;P.push([a*(.34+.62*q*q)+.02*Math.sin(q*8+j),st-.25+h*q,-.36-.07*r-.20*q+.22*Math.pow(q,3)*Math.abs(a)+.015*Math.sin(q*11+j*2),(.062+.012*Math.sin(j*3+r))*Math.pow(1-q,.55)+.003])}add(P,8,2.4)}
+  // arms, curling over at the end, and the claws that hold them up
+  for(const s of[-1,1])for(let m=0;m<2;m++){const P=[];for(let i=0;i<=20;i++){const q=i/20,c=Math.max(0,q-.72)/.28;P.push([s*(.385+m*.055+.012*Math.sin(q*9+m)),st+.215-m*.035+.02*Math.sin(q*6)-.13*c*c,-.40+.78*q-.05*c*c,(.046+.008*Math.sin(q*13+m))*(1-.35*c)])}add(P,9,2);const L=[];for(let i=0;i<=14;i++){const q=i/14;L.push([s*(.39+m*.06+.08*q+.03*Math.sin(q*7+m)),st+.16-(st+.2)*q,.26-m*.30+.05*Math.sin(q*6+m),.045+.03*q])}add(L,8,2)}
+  for(const s of[-1,1])for(let m=0;m<5;m++){const P=[];for(let i=0;i<=8;i++){const q=i/8;P.push([s*(.40+.02*m)+s*.05*q,st+.20+.02*m+.10*q+.08*q*q,-.30+m*.02-.35*q*q,.022*(1-q)+.002])}add(P,6,1)}
+  const m=new T.Mesh(G_.geo(),wm);m.frustumCulled=false;g.add(m);Q.throne=m}
  // her court
  await prop('ruin').then(p=>{const m=new T.Mesh(p.g,propMat(p,{tint:V(.50,.47,.50)}));m.position.set(-13.5,ground(-13.5,-13)-.35,-13);m.rotation.y=.95;m.scale.setScalar(1.25);m.frustumCulled=false;g.add(m);Q.ruin=m}).catch(e=>console.warn(e));
  // ---------- who lives here
@@ -89,17 +104,19 @@ export async function buildBelow(){const g=new T.Group(),Q={g,ready:false,pulse:
 export function buildOpening({ren,cam,rig,snd,veil,xr,body,sky}){const scene=new T.Scene(),O={on:false,scene};let Q=null,loading=null,i=0,left=0,voice=null,tl=0,shot=-1,shT=0,done=null,fade=1,leaving=0,line='';
  O.load=()=>loading??=buildBelow().then(q=>{Q=O.Q=q;scene.add(q.g);for(const p of q.all)scene.add(p.g);ren.compile(scene,cam);return q}).catch(e=>{console.warn(e);loading=null;return null});
  // where you stand, what you face, how long the lens is on a flat screen: [x,y,z],[look x,y,z],fov, drift
- const SHOT=[{p:[5.6,0,8.2],l:[-.6,4.2,-10],f:52,d:[-.9,0,-.9]},{p:[2.3,-.45,.0],l:[-.10,1.10,-3.5],f:32,d:[-.3,.05,-.15]},{p:[-1.05,-1.1,.35],l:[.05,1.12,-3.7],f:33,d:[.2,0,-.2]},{p:[.42,.10,-1.75],l:[0,1.66,-3.5],f:24,d:[-.14,0,-.16]}];
- const PLAY=[['qz1',0],['qz2',0],['qz3',1],['qz4',2],['qz5',2],['qz6',3],['qz7',3]];
- const S=V(0,0,-3.5),_a=V(),_b=V();let wing=0,wantW=0,armT=0;
- const cut=k=>{shot=k;shT=0;fade=1;const s=SHOT[k],y=ground(S.x,S.z);O.y=y;_a.set(s.p[0],0,s.p[2]);_b.set(s.l[0],0,s.l[2]).sub(_a);const yaw=Math.atan2(-_b.x,-_b.z);if(xr()){rig.rotation.y+=yaw-body.yaw();rig.updateMatrixWorld(true);body.refresh();const near=k?.62:.8;rig.position.x+=AT.x+S.x+(s.p[0]-S.x)*near-body.head.x;rig.position.z+=AT.z+S.z+(s.p[2]-S.z)*near-body.head.z;rig.position.y=AT.y+y+.02}const q=Q.people.queen;q.look=null;q.free=false;if(k===0){q.place(V(AT.x+S.x,AT.y+ground(S.x,S.z),AT.z+S.z),2.9);wantW=0;q.act=null}if(k===1){q.place(q.g.position.clone(),1.9);q.home=.75}if(k===2){q.place(q.g.position.clone(),-.35);q.home=-.35;wantW=.5}if(k===3){q.place(q.g.position.clone(),.28);q.home=.28;wantW=.55}};
+ const SHOT=[{p:[5.6,0,8.2],l:[-.6,4.2,-10],f:52,d:[-.9,0,-.9]},{p:[2.3,-.45,.0],l:[-.10,1.10,-3.5],f:32,d:[-.3,.05,-.15]},{p:[-1.05,-1.1,.35],l:[.05,1.12,-3.7],f:33,d:[.2,0,-.2]},{p:[.42,.10,-1.75],l:[0,1.66,-3.5],f:24,d:[-.14,0,-.16]},
+  // seated: the whole room, all of her, closer, and her face
+  {s:1,p:[-3.0,-.35,-1.9],l:[0,1.0,-7.7],f:44,d:[1.1,0,-.6]},{s:1,p:[1.35,-.72,-4.35],l:[0,.82,-7.45],f:36,d:[-.45,.05,-.2]},{s:1,p:[-1.05,-.42,-5.15],l:[0,1.02,-7.4],f:33,d:[.35,0,-.15]},{s:1,p:[.38,-.30,-5.75],l:[.0,1.30,-7.5],f:25,d:[-.16,0,-.14]}];
+ const SC={open:[['qt1',4],['qt2',5],['qt3',5],['qt4',6],['qz1',7],['qz2',5],['qz3',1],['qz4',2],['qz5',2],['qz6',3],['qz7',3]],v1:[['qu1',4],['qu2',5],['qu3',7],['qu4',6]],v2:[['qv1',5],['qv2',6],['qv3',7],['qv4',5]],v3:[['qw1',6],['qw2',7],['qw3',5],['qw4',1]]};let PLAY=SC.open;O.SC=SC;
+ const S0=V(0,0,-3.5),_a=V(),_b=V();let wing=0,wantW=0,armT=0;
+ const cut=k=>{shot=k;shT=0;fade=1;const s=SHOT[k],S=s.s?THRONE:S0,y=s.s?Q.y0:ground(S.x,S.z);O.y=y;_a.set(s.p[0],0,s.p[2]);_b.set(s.l[0],0,s.l[2]).sub(_a);const yaw=Math.atan2(-_b.x,-_b.z);if(xr()){rig.rotation.y+=yaw-body.yaw();rig.updateMatrixWorld(true);body.refresh();const near=k?.62:.8;rig.position.x+=AT.x+S.x+(s.p[0]-S.x)*near-body.head.x;rig.position.z+=AT.z+S.z+(s.p[2]-S.z)*near-body.head.z;rig.position.y=AT.y+y+.02}const q=Q.people.queen;q.look=null;q.free=false;if(s.s){if(!q.sit){q.sit=1;q.sitK=1}q.pose='reign';q.place(V(AT.x+THRONE.x,AT.y+y,AT.z+THRONE.z+.02),0);q.home=0;wantW=0}else if(q.sit){q.sit=0;q.sitK=0;q.pose='hip';q.place(V(AT.x+S.x,AT.y+ground(S.x,S.z),AT.z+S.z),1.9)}if(k===0){q.place(V(AT.x+S.x,AT.y+ground(S.x,S.z),AT.z+S.z),2.9);wantW=0;q.act=null}if(k===1){q.place(q.g.position.clone(),1.9);q.home=.75}if(k===2){q.place(q.g.position.clone(),-.35);q.home=-.35;wantW=.5}if(k===3){q.place(q.g.position.clone(),.28);q.home=.28;wantW=.55}};
  O.cutTo=cut;
- O.start=async cb=>{done=cb;const q=Q||await O.load();if(!q){cb();return}O.on=true;i=-1;left=2.2;shot=-1;leaving=0;tl=0;wing=0;q.show(true);sky.all();q.beat=()=>snd.beat?.(.8);snd.mood=2;snd.dark?.(true);cut(0)};
+ O.start=async(cb,which='open')=>{PLAY=SC[which];done=cb;const q=Q||await O.load();if(!q){cb();return}O.on=true;i=-1;left=2.2;shot=-1;leaving=0;tl=0;wing=0;q.show(true);sky.all();q.beat=()=>snd.beat?.(.8);snd.mood=2;snd.dark?.(true);cut(PLAY[0][1])};
  const finish=()=>{O.on=false;voice?.stop?.();voice=null;O.line='';Q.show(false);sky.all();cam.position.set(0,0,0);snd.mood=0;snd.dark?.(false);cam.fov=cam.aspect<.8?88:74;cam.updateProjectionMatrix();rig.rotation.set(0,0,0);done?.()};
  O.skip=()=>{if(O.on&&!leaving&&tl>1)leaving=.01};
  O.update=dt=>{const q=Q,Z=q.people.queen;tl+=dt;shT+=dt;const s=SHOT[shot];
   if(!leaving&&!O.hold&&(left-=dt)<=0){i++;if(i>=PLAY.length)leaving=.01;else{const[id,k]=PLAY[i];if(k!==shot)cut(k);const n=SAY[id];O.line=NAMES.queen+': '+n.t;left=1.6+n.t.length*.072;Z.act=n.act||null;Z.mood=n.m??.2;Z.brow=n.b||0;if(n.w_!=null)wantW=n.w_;const me=id;voice=null;snd.talk?.(id,()=>Z.head(_a)).then(v=>{if(!v)return;if(!O.on||PLAY[i]?.[0]!==me){v.stop();return}voice=v;left=v.d+(n.gap??.7);Z.say=()=>v.level()});Z.say=()=>.1+.1*Math.sin(U.t.value*15)*Math.sin(U.t.value*6)}}
-  if(voice&&left<.5)Z.say=null;Z.look=shot===3||shot===2&&i>=4?body.head:null;if(Z.look)Z.free=false;
+  if(voice&&left<.5)Z.say=null;Z.look=shot===3||shot===7||shot===2&&i>=4?body.head:null;if(Z.look)Z.free=false;
   // wings
   wing+=(wantW-wing)*Math.min(1,dt*(wantW>wing?1.5:.8));const br=.03*Math.sin(U.t.value*1.1);
   q.update(dt);for(const[n,k]of[['winL',1],['winR',-1]]){const b=Z.B[n];if(b)b.rotation.set(-.10*wing,-k*(.55*wing+br),k*(.42*wing+br*.6),'YXZ')}

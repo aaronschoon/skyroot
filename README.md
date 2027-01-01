@@ -16,6 +16,8 @@ Credits
   - The queen's guards: "Corrupted Fallen Priest - Dark Fantasy" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/1ab734d8c4464ae49d5b5091f3ea2afc
   - Bram the Far-Walker: "Fantasy Villager" by Galaxy Abundant, CC BY 4.0, https://sketchfab.com/3d-models/1154cacb04ef4057ba379138532bcb51
 - The ruin below: "Collapsed Gothic Chapel Ruin" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/993a5bada2bd4f34846051f497eb38b3 (simplified, darkened)
+- The town: goods, stalls and some surfaces from "Medieval Market Asset Pack" by vmatthew, CC BY 4.0, https://sketchfab.com/3d-models/medieval-market-asset-pack-006ffc4ac5f34a1782f567b07e6605f2 (a selection, simplified, pictures repacked)
+- The stone rangers: "Elven ranger statue" by eon, CC BY 4.0, https://sketchfab.com/3d-models/elven-ranger-statue-71aec2d9f7724ae09992435ce8ff7258 (simplified, turned to weathered stone)
   - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 - Narrator: Kokoro text to speech (Apache 2.0)
 - World, creatures, plants, sound and music: made for this game

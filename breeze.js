@@ -1,6 +1,6 @@
 // What the wind carries: leaves and petals that race when it gusts and sink when it drops, and butterflies over the flowers.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=8';
+import {U,M} from './gfx.js?v=9';
 let s0=5501;const rn=()=>(s0=s0*16807%2147483647)/2147483647;
 export function buildBreeze(scene,turf){const B={};
  {const n=80,q=new T.PlaneGeometry(1,1,2,2),g=new T.InstancedBufferGeometry();g.index=q.index;g.setAttribute('position',q.attributes.position);const a=new Float32Array(n*4);for(let i=0;i<n*4;i++)a[i]=rn();g.setAttribute('a',new T.InstancedBufferAttribute(a,4));g.instanceCount=n;

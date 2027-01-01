@@ -1,7 +1,7 @@
 // The world notices you. Sixteen metres round you, a small simulation of water and of grass runs on a grid:
 // water carries real waves that cross and bounce, grass is pushed over, stays down behind you, and springs back.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=8';
+import {U,M} from './gfx.js?v=9';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 export function buildSense({ren,scene,body,world,snd,pulse,pools,flight,xr}){
  const N=128,SZ=16,C=SZ/N,K=N*N,D=new Float32Array(K*4),bx=new Float32Array(K),bz=new Float32Array(K),vx=new Float32Array(K),vz=new Float32Array(K),rx=new Float32Array(K),rz=new Float32Array(K),h=new Float32Array(K),hv=new Float32Array(K);

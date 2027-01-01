@@ -1,8 +1,8 @@
 // People to meet on the way up: who stands where, what they say, what you answer, and what they think of you afterwards.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=8';
-import {loadPerson,footShade} from './folk.js?v=8';
-import {SAY,SCENES,NAMES,BYE,VILLAGE} from './lines.js?v=8';
+import {U,M} from './gfx.js?v=9';
+import {loadPerson,footShade} from './folk.js?v=9';
+import {SAY,SCENES,NAMES,BYE,VILLAGE} from './lines.js?v=9';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 export function buildTale({scene,cam,body,world,snd,pulse,story,sense,xr,CP,rig}){
  const P={},load={},Q={trust:{sorrel:0,isaure:0,bryn:0,mirel:0,oswin:0},picking:false,ok:true},set=[];let cur=null,node=null,left=0,bye=0,sel=-1,hot=0,lock=0,who=null,voice=null,was={},wave=0,wt=0;
@@ -19,11 +19,13 @@ export function buildTale({scene,cam,body,world,snd,pulse,story,sense,xr,CP,rig}
  const vil=VILLAGE.map(v=>({w:v.n,first:v.first,v,done:false,p:null,at:null,t:0})),VB=Object.fromEntries(vil.map(s=>[s.w,s]));let vq=0,vf=0,vcp=false;Q.vil=vil;
  const flat=(x,y0,z)=>{const y=world.floor(x,y0+3,z,7);if(y==null||Math.abs(y-y0)>2.6)return null;for(const[u,v]of[[.3,0],[-.3,0],[0,.3],[0,-.3]]){const q=world.floor(x+u,y+.9,z+v,2);if(q==null||Math.abs(q-y)>.32)return null}if(world.sdf(_a.set(x,y+1.25,z))<.45)return null;for(const q of sense?.pools||[])if(Math.abs(q.y-y)<1.5&&Math.hypot(q.x-x,q.z-z)<q.r+.3)return null;for(const h of world.holds)if(!h.par&&Math.hypot(h.p.x-x,h.p.z-z)<1.1&&Math.abs(h.p.y-y-1)<2.5)return null;for(const s of vil)if(s.at&&Math.hypot(s.at.x-x,s.at.z-z)<2.6)return null;for(const s of S)if(s.at&&(s.cp===2||s.cp===10)&&Math.hypot(s.at.x-x,s.at.z-z)<2.2)return null;return V(x,y,z)};
  const homes=()=>{const c=CP[2],o=c.v;for(const s of vil){if(s.at||!s.v.at)continue;const[a0,r0]=s.v.at,m=s.v.with&&VB[s.v.with];let ok=null;for(let i=0;i<220&&!ok;i++){const a=c.yaw+a0+(i%11>>1)*.14*(i%2?1:-1),r=r0+((i/11|0)%20>>1)*.7*((i/11|0)%2?-1:1);if(r<4.2)continue;const x=o.x-Math.sin(a)*r,z=o.z-Math.cos(a)*r,p=flat(x,o.y,z);if(!p)continue;if(!m){ok=[p];break}for(let j=0;j<8;j++){const b=j*.785+.4,q=flat(x+Math.sin(b)*1.15,p.y,z+Math.cos(b)*1.15);if(q&&Math.abs(q.y-p.y)<.35){ok=[p,q];break}}}if(ok){s.at=ok[0];if(m)m.at=ok[1]}else{s.bad=true;if(m)m.bad=true}}};Q.homes=homes;
+ // the whole village comes in while the menu is up, not while you walk
+ Q.pre=async()=>{homes();for(const s of vil){if(s.p||s.bad||!s.at||vq)continue;vq=1;try{const p=await loadPerson(s.w,s.v.look);p.g.visible=false;p.sh=footShade(scene);p.sh.visible=false;scene.add(p.g);s.p=P[s.w]=p;p.vil=s;settle(p);ren_warm(p)}catch(e){console.warn(e);s.bad=true}vq=0;await new Promise(r=>setTimeout(r,120))}};
  const village=(dt,h,on,met)=>{const want=on&&h.distanceTo(CP[2].v)<70;if(!want&&!vcp)return;if(!vcp){vcp=true;for(const s of vil)s.at=null;homes()}if(!want)vcp=false;const now=U.t.value;
   // one at a time, so nothing stutters
   if(want&&vq===0&&now>.5){const s=vil.find(s=>!s.p&&!s.bad&&s.at&&(!s.v.up||met));if(s){vq=1;loadPerson(s.w,s.v.look).then(p=>{p.g.visible=false;p.sh=footShade(scene);p.sh.visible=false;scene.add(p.g);s.p=P[s.w]=p;p.vil=s;settle(p);ren_warm(p);setTimeout(()=>vq=0,350)}).catch(e=>{console.warn(e);s.bad=true;vq=0})}}
   const L=[];for(const s of vil){const p=s.p;if(!p)continue;const see=want&&s.at&&(!s.v.up||met);if(!see){p.g.visible=p.sh.visible=false;continue}if(!p.g.visible){p.g.visible=true;const m=s.v.with?VB[s.v.with]:vil.find(q=>q.v.with===s.w);s.m=m;const f=m?.at||CP[2].v;p.place(s.at,Math.atan2(f.x-s.at.x,f.z-s.at.z));p.pose=s.v.pose;p.mood=.35;p.s=s;p.sh.position.copy(s.at);p.sh.position.y+=.03;s.nx=now+3+Math.random()*9}L.push([p.g.position.distanceTo(h),s])}
-  L.sort((a,b)=>a[0]-b[0]);vf++;L.forEach(([q,s],i)=>{const p=s.p,mine=who===s.w,walk=body.mode==='walk';p.far(mine||q<3.2&&i<2?0:q<11&&i<5?1:2);p.sh.visible=q<20;p.cast.visible=q<24&&i<7;
+  L.sort((a,b)=>a[0]-b[0]);vf++;L.forEach(([q,s],i)=>{const p=s.p,mine=who===s.w,walk=body.mode==='walk';p.far((xr()?mine&&q<2.6||q<1.6&&i<1:mine||q<3.2&&i<2)?0:q<11&&i<5?1:2);p.sh.visible=q<20;p.cast.visible=q<24&&i<7;
    if(!mine){const busy=s.m?.p?.g.visible&&who!==s.m.w;if(q<4.2||!busy)p.look=q<7?h:null;else p.look=s.m.p.head(s.eye||=V());
     // idle talk, in turns
     const turn=busy&&q>4.2&&Math.sin(now*.55+s.at.x)*(s.v.with?1:-1)>.12;p.say=turn?(s.hum||=()=>Math.max(0,.10+.13*Math.sin(U.t.value*15+s.at.x)*Math.sin(U.t.value*6.1))):null;p.act=wt>now&&q<12?'wave':null;p.mood=q<5?.7:.35;if(q<7&&!s.hi){s.hi=1;s.ht=now+1.6}if(s.ht>now)p.act='wave'}
@@ -61,7 +63,7 @@ export function buildTale({scene,cam,body,world,snd,pulse,story,sense,xr,CP,rig}
   for(const[i,c]of cards.entries()){c.u.o.value+=((c.on?1:0)-c.u.o.value)*Math.min(1,dt*9);c.u.h.value+=((i===sel&&c.on?1:0)-c.u.h.value)*Math.min(1,dt*14);c.m.visible=c.u.o.value>.02}
   // wave, and they wave back
   if(xr()){for(const k of['left','right']){const H=inp.hands[k];if(H&&H.pos.y>h.y-.05){const x=(H.pos.x-h.x)*Math.cos(body.yaw())-(H.pos.z-h.z)*Math.sin(body.yaw()),s=Math.sign(x-(Q.wx??x));if(s&&s!==Q.ws&&Math.abs(x-Q.wx)>.004){Q.ws=s;wave+=1}Q.wx=x}}wave=Math.max(0,wave-dt*1.6);if(wave>3){wave=0;wt=now+2.2}}
-  for(const p of set){if(!p.g.visible)continue;const q=p.g.position.distanceTo(h);p.far(q<(wander?3.2:7)||who===p.name?0:q<12?1:2);if(q>60||p.old&&q>12){hide(p);p.old=false;continue}p.look=q<12?h:null;if(!p.say){if(wt>now&&q<12)p.act='wave';else if(p.act==='wave')p.act=null;if(Q.picking&&who===p.name)p.brow=.35}
+  for(const p of set){if(!p.g.visible)continue;const q=p.g.position.distanceTo(h);p.far(q<(xr()?2.2:wander?3.2:7)||who===p.name&&!xr()?0:q<12?1:2);if(q>60||p.old&&q>12){hide(p);p.old=false;continue}p.look=q<12?h:null;if(!p.say){if(wt>now&&q<12)p.act='wave';else if(p.act==='wave')p.act=null;if(Q.picking&&who===p.name)p.brow=.35}
    p.cast.visible=q<26;p.sh.visible=q<20;p.sh.position.copy(p.g.position);p.sh.position.y+=.03;if(q<7)sense?.press(p.g.position.x,p.g.position.z,.34,0,0,.9,.5);p.update(dt);
    // nobody walks through anybody
    if(walk){_a.subVectors(h,p.g.position).setY(0);const l=_a.length();if(l<.48&&l>.001)rig.position.addScaledVector(_a.normalize(),(.48-l)*Math.min(1,dt*12))}}

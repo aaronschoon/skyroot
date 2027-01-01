@@ -1,6 +1,6 @@
 // Three ways to go further than an arm can reach: handholds that throw you, vines that swing you, and a thread you shoot from your wrist.
 import * as T from 'three';
-import {U,M,Geo,lifeMat} from './gfx.js?v=8';
+import {U,M,Geo,lifeMat} from './gfx.js?v=9';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,UP=V(0,1,0),DN=V(0,-1,0),Z=V(0,0,1),G=9.016;
 // where a swing starts (the edge you leave) and where it lands
 const ROUTES=[{from:[11.25,23.55,-5.07],to:[26.77,25.51,-21.88],n:2,gap:2.2},{from:[43.21,41.9,-27.04],to:[62.43,46.56,-22.7],n:2,gap:1.9}];
