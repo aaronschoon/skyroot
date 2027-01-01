@@ -1,6 +1,6 @@
 // Company: whales with gardens on their backs, a shoal of small rays that races beside you, and sparks all down the gorge.
 import * as T from 'three';
-import {U,M,Geo,lifeMat} from './gfx.js?v=6';
+import {U,M,Geo,lifeMat} from './gfx.js?v=7';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,wrap=a=>a-Math.round(a/6.2831853)*6.2831853;let s0=909;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildWild({scene,world,snd}){const W={},_m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_a=V(),_b=V(),_s=V(),UP=V(0,1,0);
  // ---------- sky whales, sixty metres from brow to tail, nose at -z

@@ -66,6 +66,12 @@ export function buildSound(){let ac=null,out,wind,noise,cho,mut=false;const S={}
  S.music=()=>{mut=!mut;if(mus)mus.gain.value=mut?0:.55;return!mut};
  S.update=(sp,h,down)=>{if(!ac)return;const t=ac.currentTime;wind.g.gain.setTargetAtTime(.022+h*.035+Math.min(.5,Math.pow(sp/26,1.6)*.5),t,.15);wind.f.frequency.setTargetAtTime(210+h*130+sp*26,t,.15);wind.g2.gain.setTargetAtTime(.006+h*.014+Math.min(.10,sp*.004),t,.3);wind.f2.frequency.setTargetAtTime(700+Math.sin(t*.37)*260+Math.sin(t*.91)*130+sp*30,t,.3)};
  // spoken lines
+ // somebody in front of you, speaking from where they stand: comes back with how long it is, how loud it is just now, and a way to stop it
+ S.talk=async(k,at)=>{if(!ac)return null;let b=buf[k];if(!b){const r=await fetch('voice/'+k+'.mp3?v=5').catch(()=>null);if(!r?.ok)return null;b=buf[k]=await r.arrayBuffer()}if(b instanceof ArrayBuffer)b=buf[k]=ac.decodeAudioData(b);if(b.then)b=buf[k]=await b;try{cur?.stop()}catch{}cur=null;
+  const s=ac.createBufferSource(),g=ac.createGain(),p=ac.createPanner(),an=ac.createAnalyser(),w=ac.createGain(),v=at(),d=new Uint8Array(256);an.fftSize=256;s.buffer=b;g.gain.value=1.7;p.panningModel='HRTF';p.refDistance=1.6;p.rolloffFactor=.8;put(p,[v.x,v.y,v.z]);w.gain.value=.10;s.connect(an);an.connect(g).connect(p).connect(out);g.connect(w).connect(rv);s.start();mus.gain.setTargetAtTime(.24,ac.currentTime,.3);
+  let dead=false;const stop=()=>{if(dead)return;dead=true;mus.gain.setTargetAtTime(.55,ac.currentTime+.4,.8);try{s.stop()}catch{}};s.onended=stop;
+  return{d:b.duration,stop,level(){if(dead)return 0;const v=at();put(p,[v.x,v.y,v.z]);an.getByteTimeDomainData(d);let e=0;for(let i=0;i<256;i++){const x=(d[i]-128)/128;e+=x*x}return Math.min(1,Math.sqrt(e/256)*4.2)}}};
+ S.card=k=>{if(!ac)return;if(k)tone(740,990,.16,.05,'sine',{wet:1});else tone(520,620,.22,.03,'sine',{wet:1})};
  const buf={};let cur=null,q=[];S.load=ids=>{for(const k of ids)fetch('voice/'+k+'.mp3?v=4').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)buf[k]=b}).catch(()=>{})};
  S.say=async k=>{if(!ac||!buf[k])return 0;let b=buf[k];if(b instanceof ArrayBuffer)b=buf[k]=ac.decodeAudioData(b);if(b.then)b=buf[k]=await b;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g).connect(out);const w=ac.createGain();w.gain.value=.16;g.connect(w).connect(rv);try{cur?.stop()}catch{}cur=s;s.start();return b.duration};
  return S}

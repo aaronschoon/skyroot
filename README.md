@@ -5,6 +5,13 @@ Credits
 - Scanned cliffs, boulders, trees, ferns, grasses and flowers: Poly Haven (CC0)
 - Rock, moss and bark textures: ambientCG (CC0)
 - three.js r170 (MIT licence)
+- People, from Sketchfab, all modified (simplified, recoloured, jointed, given moving faces and turned into further villagers):
+  - Sorrel: "High Elf Chaman" by UFRE Studio, CC BY 4.0, https://sketchfab.com/3d-models/1896424f91c6416884a699cfe03e2fc2
+  - Isaure: "EIRVANNA // The Ivory Frost Oracle" by 6 (Atahan3D), CC BY 4.0, https://sketchfab.com/3d-models/8956fbef43bf4db9a9cae95987bab55b
+  - Mirel: "Dark Elf Spellblade in Obsidian Armor" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/02a8d62e2a1b465581a8c715131a38ea
+  - Bryn: "High Elf Archer with Recurve Longbow" by Pigcraft, CC BY 4.0, https://sketchfab.com/3d-models/39e9bcca7106454cb4eab3255c29fd06
+  - Oswin: "Elf Mage" by noobozkurt, CC0, https://sketchfab.com/3d-models/f5def0142f1d4a0aa790f2f91cc7a267
+  - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 - Narrator: Kokoro text to speech (Apache 2.0)
 - World, creatures, plants, sound and music: made for this game
 
@@ -32,3 +39,5 @@ If a headset falls behind, `easeTo` in `main.js` gives detail back a step at a t
 
 ## The world notices you
 `sense.js` runs two small simulations on a 16 metre grid that follows the player. Water carries real waves from hands, feet, landings and falling petals, with drops and sound. Grass, flowers, ferns and hanging leaves are pushed aside by hands and body, stay flattened behind you, and spring back. The dragon's wings press the meadow down.
+
+`folk.js` draws and moves the people, `tale.js` runs the meetings and the village, `lines.js` holds every line and villager, `tools/elf` slims, joints and records them.

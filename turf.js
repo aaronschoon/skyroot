@@ -1,8 +1,8 @@
 // What is underfoot: a carpet of fine grass, clover, fern and wild flowers that follows you about, so the ground is alive wherever you look.
 // Every tuft is one card carrying a photograph of real plants (taken by tools/scan/bake.js). Flowers gather in drifts of a colour.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=6';
-import {spr,CELL} from './scan.js?v=6';
+import {U,M} from './gfx.js?v=7';
+import {spr,CELL} from './scan.js?v=7';
 let s0=9091;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildTurf({scene,world}){const F={},cells=new Map(),C=5,MAX=26000,FAR=44;
  const g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1,1,2).translate(0,.5,0);g.index=q.index;g.setAttribute('position',q.attributes.position);const A=new Float32Array(MAX*4),B=new Float32Array(MAX*4),aa=new T.InstancedBufferAttribute(A,4),bb=new T.InstancedBufferAttribute(B,4);aa.setUsage(T.DynamicDrawUsage);bb.setUsage(T.DynamicDrawUsage);g.setAttribute('a',aa);g.setAttribute('b',bb);g.instanceCount=0;

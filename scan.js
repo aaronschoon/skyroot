@@ -1,6 +1,6 @@
 // Real things, scanned: cliffs, boulders, trees and plants from Poly Haven (CC0), trimmed by tools/scan/bake.js. One material draws them all.
 import * as T from 'three';
-import {U,M} from './gfx.js?v=6';
+import {U,M} from './gfx.js?v=7';
 const LAY=1024;let H,B;export const spr={value:null},sc={value:null},sn={value:null};
 const pic=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('could not load '+u));i.src=u});
 const px=(i,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,w,h);return g.getImageData(0,0,w,h).data};

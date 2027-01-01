@@ -1,7 +1,7 @@
 // The Mother Tree: one vast blossom tree on an islet, a lake still enough to hold the whole of it upside down, and a shore to sit on.
 import * as T from 'three';
-import {U,M,Geo,lifeMat} from './gfx.js?v=6';
-import {spr,sc,sn,layer,CELL} from './scan.js?v=6';
+import {U,M,Geo,lifeMat} from './gfx.js?v=7';
+import {spr,sc,sn,layer,CELL} from './scan.js?v=7';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);let s0=4242;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export const LAKE={x:-222,z:-20,y:8,r:58};
 // drawn a second time upside down, and laid exactly on the face of the water, so the lake hides and shows it like a real reflection

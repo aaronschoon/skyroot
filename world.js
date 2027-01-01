@@ -1,7 +1,7 @@
 // The place itself: hanging mountains, the holds you climb by, everything that grows, and the sea of cloud a long way down.
 import * as T from 'three';
-import {U,GL,M,rockMat,lifeMat,Geo} from './gfx.js?v=6';
-import {shape,scanMat,leaves,leafMat,clusters,layer,names as scans} from './scan.js?v=6';
+import {U,GL,M,rockMat,lifeMat,Geo} from './gfx.js?v=7';
+import {shape,scanMat,leaves,leafMat,clusters,layer,names as scans} from './scan.js?v=7';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 let seed=11;export const rnd=()=>(seed=seed*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rnd();
 export const TOP={A:24.4,C:58.4,D:45.3,E:149.4};
