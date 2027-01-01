@@ -1,6 +1,6 @@
 // The close-up world: still pools, shafts of light, halos round everything that glows, and plants that notice you.
 import * as T from 'three';
-import {U,M,Geo,rockMat,lifeMat} from './gfx.js?v=1';
+import {U,M,Geo,rockMat,lifeMat} from './gfx.js?v=2';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);let s0=77;const rn=()=>(s0=s0*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rn();
 export function buildLush(scene,world,sky,avoid){
  const L={pools:[],quiet:0},UP=V(0,1,0),_m=new T.Matrix4(),_q=new T.Quaternion(),_s=V(),_p=V(),_e=new T.Euler();const cube=sky.dome.material.uniforms.c;

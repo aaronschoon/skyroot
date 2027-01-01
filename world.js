@@ -1,21 +1,21 @@
 // The place itself: hanging mountains, the holds you climb by, everything that grows, and the sea of cloud a long way down.
 import * as T from 'three';
-import {U,GL,M,rockMat,lifeMat,Geo} from './gfx.js?v=1';
+import {U,GL,M,rockMat,lifeMat,Geo} from './gfx.js?v=2';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 let seed=11;export const rnd=()=>(seed=seed*16807%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rnd();
 export const TOP={A:24.4,C:58.4,D:45.3,E:149.4};
 // ---------- solid rock, as distances: how far is this point from the nearest stone
-class Sdf{constructor(h,b){this.lo=h.lo;this.c=h.cell;this.d=h.dim;this.g=new Int8Array(b,h.sdf,h.dim[0]*h.dim[1]*h.dim[2])}
+class Sdf{constructor(h,b){this.lo=h.lo;this.c=h.cell;this.d=h.dim;this.k=h.k||42;this.g=new Int8Array(b,h.sdf,h.dim[0]*h.dim[1]*h.dim[2])}
  at(x,y,z){const[a,b,c]=this.d,i=(x-this.lo[0])/this.c,j=(y-this.lo[1])/this.c,k=(z-this.lo[2])/this.c;if(!(i>=0&&j>=0&&k>=0&&i<a-1&&j<b-1&&k<c-1))return 3;const I=i|0,J=j|0,K=k|0,u=i-I,v=j-J,w=k-K,o=(I*b+J)*c+K,g=this.g,B=c,A=b*c;
-  const l=(x,y,t)=>x+(y-x)*t;return l(l(l(g[o],g[o+1],w),l(g[o+B],g[o+B+1],w),v),l(l(g[o+A],g[o+A+1],w),l(g[o+A+B],g[o+A+B+1],w),v),u)/42}}
+  const l=(x,y,t)=>x+(y-x)*t;return l(l(l(g[o],g[o+1],w),l(g[o+B],g[o+B+1],w),v),l(l(g[o+A],g[o+A+1],w),l(g[o+A+B],g[o+A+B+1],w),v),u)/this.k}}
 export async function buildWorld(scene,progress=()=>{}){
- const W=await(await fetch('world/world.json?v=1')).json(),names=Object.keys(W.isl);let got=0;const bins=await Promise.all(names.map(n=>fetch('world/'+n+'.bin?v=1').then(r=>{if(!r.ok)throw new Error('missing '+n);return r.arrayBuffer()}).then(b=>{progress(++got/names.length);return b})));
+ const W=await(await fetch('world/world.json?v=2')).json(),names=Object.keys(W.isl);let got=0;const bins=await Promise.all(names.map(n=>fetch('world/'+n+'.bin?v=2').then(r=>{if(!r.ok)throw new Error('missing '+n);return r.arrayBuffer()}).then(b=>{progress(++got/names.length);return b})));
  const sdfs=[],isl={},fine=rockMat(),far=rockMat(true),geos={};
- names.forEach((n,i)=>{const h=W.isl[n],b=bins[i],G=[[],[],[]];for(const[lod,o,nv,ni,is]of h.lod){const g=new T.BufferGeometry(),ib=new T.InterleavedBuffer(new Uint16Array(b,o,nv*6),6);
+ const addRock=(n,h,b)=>{const G=[[],[],[]];for(const[lod,o,nv,ni,is]of h.lod){const g=new T.BufferGeometry(),ib=new T.InterleavedBuffer(new Uint16Array(b,o,nv*6),6);
    g.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0,true));g.setAttribute('aL',new T.InterleavedBufferAttribute(ib,1,3,true));const B=new T.InterleavedBuffer(new Int8Array(b,o,nv*12),12);g.setAttribute('normal',new T.InterleavedBufferAttribute(B,3,8,true));const B2=new T.InterleavedBuffer(new Uint8Array(b,o,nv*12),12);g.setAttribute('aO',new T.InterleavedBufferAttribute(B2,1,11,true));
    g.setIndex(new T.BufferAttribute(is===4?new Uint32Array(b,o+nv*12,ni):new Uint16Array(b,o+nv*12,ni),1));g.computeBoundingSphere();G[lod].push(g)}geos[n]={G,h};
   if(n[0]==='d')return;sdfs.push(new Sdf(h,b));const grp=[0,1,2].map(k=>{const g=new T.Group();for(const q of G[k]){const m=new T.Mesh(q,k?far:fine);m.position.fromArray(h.lo);m.scale.setScalar(h.size);m.updateMatrix();m.matrixAutoUpdate=false;g.add(m)}scene.add(g);return g});
-  const hi=h.lo.map((a,j)=>a+h.dim[j]*h.cell);isl[n]={n,grp,near:new T.Group(),box:new T.Box3(V(...h.lo),V(...hi))};scene.add(isl[n].near)});
+  const hi=h.lo.map((a,j)=>a+h.dim[j]*h.cell);isl[n]={n,grp,near:new T.Group(),box:new T.Box3(V(...h.lo),V(...hi))};scene.add(isl[n].near)};names.forEach((n,i)=>addRock(n,W.isl[n],bins[i]));
  const sdf=(p,y,z)=>{let x=p;if(p.isVector3){x=p.x;y=p.y;z=p.z}let m=3;for(const s of sdfs){const d=s.at(x,y,z);if(d<m)m=d}return m};
  const grad=(p,o=V())=>{const e=.15;return o.set(sdf(p.x+e,p.y,p.z)-sdf(p.x-e,p.y,p.z),sdf(p.x,p.y+e,p.z)-sdf(p.x,p.y-e,p.z),sdf(p.x,p.y,p.z+e)-sdf(p.x,p.y,p.z-e)).normalize()};
  // the first floor under a point, or null
@@ -67,6 +67,8 @@ export async function buildWorld(scene,progress=()=>{}){
  trees.forEach((g,i)=>{const L=tspots.filter((_,j)=>j%3===i),m=new T.InstancedMesh(g,tm,L.length);L.forEach(([n,x,y,z,s],j)=>m.setMatrixAt(j,_m.compose(_p.set(x,y-.25,z),_q.setFromAxisAngle(UP,j*2+i),_s.setScalar(s))));m.frustumCulled=false;scene.add(m)});
  // ---------- the rest of the archipelago
  const specks=[];for(let i=0;i<34;i++){const a=i*2.399,d=170+Math.pow(rnd(),1.2)*900,s=R(.6,2.2)*(1+d/900);specks.push({n:'ABCDE'[i%5],x:35+Math.cos(a)*d,z:-60+Math.sin(a)*d,y:R(-60,190)+(d>500?R(-20,120):0),s,r:R(0,6.3)})}
+ // keep the dragon's road clear
+ {const Q=[[-28,-112],[-130,-130],[-250,-165],[-370,-150],[-490,-150],[-600,-180],[-700,-180],[-760,-60],[-772,20],[-700,90],[-600,112],[-480,100],[-360,80],[-240,62],[-120,46],[-48,34]];for(const s of specks)for(const[x,z]of Q){const dx=s.x-x,dz=s.z-z,d=Math.hypot(dx,dz)||1,m=62+20*s.s;if(d<m){s.x=x+dx/d*m;s.z=z+dz/d*m}}}
  const falls=[];for(const n of'ABCDE'){const L=specks.filter(s=>s.n===n),g=geos[n].G[2][0],h=geos[n].h,m=new T.InstancedMesh(g,far,L.length);const mid=V(h.dim[0]*h.cell*.5,(TOP[n]??62)-h.lo[1],h.dim[2]*h.cell*.5);L.forEach((s,i)=>{_q.setFromAxisAngle(UP,s.r);_p.copy(mid).multiplyScalar(s.s).applyQuaternion(_q);m.setMatrixAt(i,_m.compose(V(s.x,s.y,s.z).sub(_p),_q,_s.setScalar(h.size*s.s)));if(i%2===0)falls.push([V(s.x,s.y-1,s.z).add(V(Math.cos(s.r+i),0,Math.sin(s.r+i)).multiplyScalar(9.5*s.s*(n==='E'?.35:n==='B'?.4:1))),s.r+i,130*s.s,3.2*s.s])});m.frustumCulled=false;scene.add(m)}
  {const L=specks.filter(s=>s.n!=='E').flatMap(s=>[0,1,2].map(k=>[s.x+Math.cos(k*2+s.r)*5*s.s*(s.n==='B'?.3:1),s.y-.8*s.s,s.z+Math.sin(k*2+s.r)*5*s.s*(s.n==='B'?.3:1),s.s*(.9+.3*k)])),m=new T.InstancedMesh(tree(77,true),tm,Math.min(40,L.length));for(let i=0;i<m.count;i++){const a=L[i*2%L.length];m.setMatrixAt(i,_m.compose(_p.set(a[0],a[1],a[2]),_q.setFromAxisAngle(UP,i),_s.setScalar(a[3])))}m.frustumCulled=false;scene.add(m)}
  // ---------- rivers that run off the edge and never land
@@ -85,7 +87,7 @@ export async function buildWorld(scene,progress=()=>{}){
  // ---------- far-off glints that show where the route goes
  {const g=new T.BufferGeometry(),L=holds.filter(h=>!h.par);g.setAttribute('position',new T.Float32BufferAttribute(L.flatMap(h=>[h.p.x+h.n.x*.1,h.p.y+h.n.y*.1,h.p.z+h.n.z*.1]),3));g.setAttribute('k',new T.Float32BufferAttribute(L.map(h=>h.amber?1:0),1));const m=new T.Points(g,new M('attribute float k;uniform float px;varying float a,K;void main(){K=k;vec4 e=viewMatrix*vec4(position,1.);float d=-e.z;a=smoothstep(3.,9.,d)*smoothstep(130.,50.,d)*(.55+.45*sin(t*2.-position.y*1.2));gl_Position=projectionMatrix*e;gl_PointSize=clamp(px*.20/d,3.,px*.03);}','varying float a,K;void main(){float r=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,0.,r);gl_FragColor=vec4(mix(vec3(.25,1.,.9),vec3(1.,.55,.15),K)*k*k*a*.75,1.);}',{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.frustumCulled=false;m.renderOrder=6;scene.add(m)}
  const _v=V();
- const api={q:1,holds,drawHold,addHold,sdf,grad,floor,drift,isl,trees,W,geos,fine,tspots,
-  update(dt,head){for(const n in isl){const i=isl[n],d=i.box.distanceToPoint(head),k=n==='bridge'?0:d<27*api.q?0:d<170?1:2;i.grp.forEach((g,j)=>g.visible=n==='bridge'?j===0:j===k);i.near.visible=d<75;if(d<75)for(const m of i.near.children)if(m.at)m.visible=m.at.distanceToSquared(head)<1500;i.plants?.forEach(m=>{const b=m.boundingSphere;m.visible=b.center.distanceTo(head)-b.radius<m.lim*.62*api.q})}
+ const api={q:1,addRock,holds,drawHold,addHold,sdf,grad,floor,drift,isl,trees,W,geos,fine,tspots,
+  update(dt,head){for(const n in isl){const i=isl[n],d=i.box.distanceToPoint(head),k=n==='bridge'?0:d<(i.big||27)*api.q?0:d<(i.big?260:170)?1:2;i.grp.forEach((g,j)=>g.visible=n==='bridge'?j===0:j===k);i.near.visible=d<75;if(d<75)for(const m of i.near.children)if(m.at)m.visible=m.at.distanceToSquared(head)<1500;i.plants?.forEach(m=>{const b=m.boundingSphere;m.visible=b.center.distanceTo(head)-b.radius<m.lim*.62*api.q})}
    const t=U.t.value;for(const g of drift){g.position.set(g.home.x+Math.sin(t*.31+g.ph)*.10,g.home.y+Math.sin(t*.55+g.ph)*.20,g.home.z+Math.cos(t*.27+g.ph)*.12);g.rotation.z=Math.sin(t*.4+g.ph)*.035;g.updateMatrixWorld();}
    for(const h of holds){if(h.par)h.p.copy(h.lp).applyMatrix4(h.par.matrixWorld);if(h.gone>0){h.gone+=dt;if(h.gone<.4)drawHold(h);else if(h.gone>7){h.gone=0;h.t=0;drawHold(h)}}}}};return api}
